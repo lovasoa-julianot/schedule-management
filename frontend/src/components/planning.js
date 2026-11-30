@@ -1,18 +1,8 @@
-import { Calendar, dateFnsLocalizer } from "react-big-calendar";
-import moment from "moment";
-import "react-big-calendar/lib/css/react-big-calendar.css";
-import { format, parse, startOfWeek, getDay } from "date-fns";
+import { format, addDays } from "date-fns";
 import fr from "date-fns/locale/fr";
 import React, { useEffect, useState } from "react";
 import Select from "react-select";
-import {
-  FaCheckCircle,
-  FaClock,
-  FaFileExport,
-  FaPlayCircle,
-  FaRegClock,
-  FaTimesCircle,
-} from "react-icons/fa";
+import { FaFileExport } from "react-icons/fa";
 import PlanningForm from "./forms/planning-form";
 import { jsPDF } from "jspdf";
 import "jspdf-autotable";
@@ -25,66 +15,12 @@ import { can } from "../hooks/permission";
 import Swal from "sweetalert2";
 import ExportEdtModal from "./export/exportEdt";
 
-const locales = {
-  fr: fr,
-};
-
-const localizer = dateFnsLocalizer({
-  format,
-  parse,
-  startOfWeek,
-  getDay,
-  locales,
-});
-
-const eventsExemple = [
-  {
-    numEd: "",
-    title: "",
-    start: new Date(),
-    end: new Date(),
-    jour: "",
-    hDeb: "",
-    hFin: "",
-    mention: "",
-    niveau: "",
-    type: "",
-    salle: "",
-    nomEns: "",
-    prenomEns: "",
-    status: "",
-  },
-];
-
-const eventStyleGetter = (event) => {
-  let backgroundColor = "#fb923c";
-
-  if (event.status === "En cours") {
-    backgroundColor = "#3b82f6";
-  } else if (event.status === "Annulé") {
-    backgroundColor = "#dc2626";
-  } else {
-    backgroundColor = "#10b981";
-  }
-
-  return {
-    style: {
-      backgroundColor,
-      borderRadius: "8px",
-      color: "white",
-      border: "none",
-      padding: "2px",
-    },
-  };
-};
-
 const Planning = () => {
-  const [events, setEvents] = useState(eventsExemple);
+  const [events, setEvents] = useState([]);
   const [filteredEvents, setFilteredEvents] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [currentView, setCurrentView] = useState("week");
   const [ensignants, setEnsignants] = useState([]);
   const [filteredEns, setFilteredEns] = useState([]);
   const [mentions, setMentions] = useState([]);
@@ -114,6 +50,10 @@ const Planning = () => {
     anneeId: "1",
   });
 
+  const [selectedMention, setSelectedMention] = useState(null);
+  const [selectedNiveau, setSelectedNiveau] = useState(null);
+  const [selectedType, setSelectedType] = useState(null);
+
   useEffect(() => {
     api
       .get("/user/profile")
@@ -126,6 +66,16 @@ const Planning = () => {
   const [showModal, setShowModal] = useState(false);
   const [modalMode, setModalMode] = useState("");
   const [selectedEvent, setSelectedEvent] = useState(null);
+
+  const formatDate = (date) => {
+    const d = new Date(date);
+
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  };
 
   function generateHoraire(start = "07:00", end = "18:00", step = 30) {
     const result = [];
@@ -151,9 +101,6 @@ const Planning = () => {
 
   const [filteredHoraire, setFilteredHoarire] = useState([]);
 
-  const [alert, setAlert] = useState("");
-  const [showAlert, setShowAlert] = useState(false);
-
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
 
@@ -169,8 +116,208 @@ const Planning = () => {
     return { monday, sunday };
   };
 
-  const today = new Date(selectedDate || currentDate);
-  const { monday, sunday } = getCurrentWeek(today);
+  const [showMockData, setShowMockData] = useState(true);
+
+  const mockEvents = (() => {
+    const { monday } = getCurrentWeek(currentDate);
+
+    const mockSamples = [
+      // DROIT - L1 - Hebdomadaire
+      {
+        day: 0,
+        start: "08:00",
+        end: "10:00",
+        title: "Droit constitutionnel",
+        mention: "DROIT",
+        niveau: "L1",
+        type: "Hebdomadaire",
+        teacher: "Rakoto Jean",
+        room: "A101",
+      },
+      {
+        day: 1,
+        start: "10:00",
+        end: "12:00",
+        title: "Introduction au droit",
+        mention: "DROIT",
+        niveau: "L1",
+        type: "Hebdomadaire",
+        teacher: "Rabe Marie",
+        room: "B202",
+      },
+
+      // DROIT - L2 - Hebdomadaire
+      {
+        day: 0,
+        start: "14:00",
+        end: "16:00",
+        title: "Droit administratif",
+        mention: "DROIT",
+        niveau: "L2",
+        type: "Hebdomadaire",
+        teacher: "Andry Paul",
+        room: "A103",
+      },
+
+      // INFORMATIQUE - L1 - Hebdomadaire
+      {
+        day: 0,
+        start: "08:00",
+        end: "10:00",
+        title: "Algorithmique",
+        mention: "INFORMATIQUE",
+        niveau: "L1",
+        type: "Hebdomadaire",
+        teacher: "Rasoanaivo Clara",
+        room: "LAB01",
+      },
+      {
+        day: 2,
+        start: "10:00",
+        end: "12:00",
+        title: "Programmation Web",
+        mention: "INFORMATIQUE",
+        niveau: "L1",
+        type: "Hebdomadaire",
+        teacher: "Rakoto Jean",
+        room: "LAB02",
+      },
+
+      // INFORMATIQUE - L2 - Semestriel
+      {
+        day: 1,
+        start: "08:00",
+        end: "11:00",
+        title: "Base de données",
+        mention: "INFORMATIQUE",
+        niveau: "L2",
+        type: "Semestriel",
+        teacher: "Andry Paul",
+        room: "LAB01",
+      },
+
+      // GESTION - L1 - Partiel
+      {
+        day: 3,
+        start: "08:00",
+        end: "10:00",
+        title: "Gestion financière",
+        mention: "GESTION",
+        niveau: "L1",
+        type: "Partiel",
+        teacher: "Rabe Marie",
+        room: "C101",
+      },
+    ];
+
+    return mockSamples.map((course, index) => {
+      const date = new Date(monday);
+      date.setDate(date.getDate() + course.day);
+
+      const [startHour, startMinute] = course.start.split(":").map(Number);
+      const [endHour, endMinute] = course.end.split(":").map(Number);
+
+      const start = new Date(date);
+      start.setHours(startHour, startMinute, 0, 0);
+
+      const end = new Date(date);
+      end.setHours(endHour, endMinute, 0, 0);
+
+      const [nomEns, prenomEns] = course.teacher.split(" ");
+
+      return {
+        numEd: `DEMO-${index + 1}`,
+        title: course.title,
+        start,
+        end,
+        hDeb: course.start,
+        hFin: course.end,
+        jour: formatDate(date),
+        mention: course.mention,
+        niveau: course.niveau,
+        nomEns,
+        prenomEns,
+        type: course.type,
+        salle: course.room,
+        status: "À venir",
+        isMock: true,
+      };
+    });
+  })();
+
+  const allEvents = [
+    ...filteredEvents.filter((event) => !event.isMock),
+    ...(showMockData ? mockEvents : []),
+  ];
+
+  const displayEvents = allEvents.filter((event) => {
+    const matchMention =
+      !selectedMention || event.mention === selectedMention.value;
+
+    const matchNiveau =
+      !selectedNiveau || event.niveau === selectedNiveau.value;
+
+    const matchType = !selectedType || event.type === selectedType.value;
+
+    return matchMention && matchNiveau && matchType;
+  });
+
+  const { monday, sunday } = getCurrentWeek(currentDate);
+
+  const weekDays = Array.from({ length: 7 }, (_, index) =>
+    addDays(monday, index),
+  );
+
+  const [availabilityLoading, setAvailabilityLoading] = useState(false);
+
+  const handleNewCourse = (date = currentDate) => {
+    const selected = new Date(date);
+    selected.setHours(0, 0, 0, 0);
+
+    const dayOfWeek = selected.getDay();
+
+    // 0 = dimanche, 6 = samedi
+    if (dayOfWeek === 0 || dayOfWeek === 6) {
+      Swal.fire({
+        title: "Week-end",
+        text: "L'ajout de cours est disponible uniquement du lundi au vendredi.",
+        icon: "info",
+        confirmButtonText: "Compris",
+      });
+
+      return;
+    }
+
+    setSelectedDate(selected);
+
+    setFilteredMent(mentions);
+    setFilteredNiv(niveaux);
+    setFilteredMat(matieres);
+
+    // Par défaut, proposer les enseignants disponibles à cette date
+    setFilteredEns(getAvailableTeachers(selected));
+
+    setFilteredHoarire(horaire);
+
+    setFormData({
+      numEd: "",
+      jour: formatDate(selected),
+      hDeb: "",
+      hFin: "",
+      dispo: "En cours",
+      type: "",
+      responsableId: userId,
+      enseignantId: "",
+      mentionId: "",
+      niveauId: "",
+      idSalle: "",
+      matiereId: "",
+      semaine: "",
+      anneeId: "1",
+    });
+
+    setShowForm(true);
+  };
 
   const loadAll = () => {
     api
@@ -214,26 +361,30 @@ const Planning = () => {
 
   const loadDispo = (targetDate) => {
     const weekRange = getCurrentWeek(targetDate);
-    const weekStr = `${weekRange.monday.getDate()}-${weekRange.sunday.getDate()}_${weekRange.monday.getMonth() + 1}_${weekRange.monday.getFullYear()}`;
+
+    const weekStr = `${weekRange.monday.getDate()}-${weekRange.sunday.getDate()}_${
+      weekRange.monday.getMonth() + 1
+    }_${weekRange.monday.getFullYear()}`;
+
+    setAvailabilityLoading(true);
 
     api
       .get(`/disponibilite/all?week=${weekStr}`)
       .then((res) => {
-        if (res.data.length === 0) {
-          return;
-        }
-        setDisponibilite(res.data);
+        setDisponibilite(res.data || []);
       })
-      .catch((err) => console.error("Erreur de chargement:", err));
+      .catch((err) => {
+        console.error("Erreur de chargement des disponibilités:", err);
+        setDisponibilite([]);
+      })
+      .finally(() => {
+        setAvailabilityLoading(false);
+      });
   };
 
   useEffect(() => {
-    if (selectedDate === null) {
-      loadDispo(currentDate);
-    } else {
-      loadDispo(selectedDate);
-    }
-  }, [selectedDate, currentDate]);
+    loadDispo(currentDate);
+  }, [currentDate]);
 
   const loadSchedule = () => {
     api
@@ -273,64 +424,6 @@ const Planning = () => {
     setFilteredEvents(events);
   }, [events]);
 
-  const handleSelectSlot = (slotInfo) => {
-    const todayDate = new Date();
-    todayDate.setHours(0, 0, 0, 0);
-
-    const slotDate = new Date(slotInfo.start);
-    slotDate.setHours(0, 0, 0, 0);
-
-    setSelectedDate(slotInfo.start);
-
-    if (slotDate < todayDate) {
-      Swal.fire({
-        title: "Date invalide",
-        text: "Impossible de créer un événement à une date déjà passée.",
-        icon: "error",
-        confirmButtonText: "OK",
-      });
-      return;
-    }
-
-    const currentWeekStart = moment(todayDate).startOf("week");
-    const slotWeekStart = moment(slotDate).startOf("week");
-
-    if (slotWeekStart.isBefore(currentWeekStart)) {
-      Swal.fire({
-        title: "Semaine invalide",
-        text: "Impossible de créer un événement dans une semaine déjà passée.",
-        icon: "error",
-        confirmButtonText: "OK",
-      });
-      return;
-    }
-
-    // Réinitialisation des filtres et du formulaire pour une création propre
-    setFilteredMent(mentions);
-    setFilteredNiv(niveaux);
-    setFilteredMat(matieres);
-    setFilteredHoarire(horaire);
-
-    setFormData({
-      numEd: "",
-      jour: "",
-      hDeb: "",
-      hFin: "",
-      dispo: "En cours",
-      type: "",
-      responsableId: userId,
-      enseignantId: "",
-      mentionId: "",
-      niveauId: "",
-      idSalle: "",
-      matiereId: "",
-      semaine: "",
-      anneeId: "1",
-    });
-
-    setShowForm(true);
-  };
-
   useEffect(() => {
     if (selectedDate !== null) {
       const date = new Date(selectedDate);
@@ -344,6 +437,16 @@ const Planning = () => {
       }));
     }
   }, [selectedDate]);
+
+  useEffect(() => {
+    if (!showForm || !selectedDate) return;
+
+    if (formData.type === "Hebdomadaire" || formData.type === "") {
+      setFilteredEns(getAvailableTeachers(selectedDate));
+    } else {
+      setFilteredEns(ensignants);
+    }
+  }, [disponibilite, ensignants, selectedDate, showForm, formData.type]);
 
   const mentionOptions = mentions.map((mnt) => ({
     value: mnt.nomMention,
@@ -361,18 +464,16 @@ const Planning = () => {
     { label: "Hebdomadaire", value: "Hebdomadaire" },
   ];
 
-  const [selectedMention, setSelectedMention] = useState(null);
-  const [selectedNiveau, setSelectedNiveau] = useState(null);
-  const [selectedType, setSelectedType] = useState(null);
+  const filtrerData = (mention, niveau, type, source = events) => {
+    return source.filter((item) => {
+      const matchMention = !mention || item.mention === mention.value;
 
-  const filtrerData = (mention, niveau, type) => {
-    const filtered = events.filter(
-      (item) =>
-        (!mention || item.mention === mention.value) &&
-        (!niveau || item.niveau === niveau.value) &&
-        (!type || item.type === type.value),
-    );
-    setFilteredEvents(filtered);
+      const matchNiveau = !niveau || item.niveau === niveau.value;
+
+      const matchType = !type || item.type === type.value;
+
+      return matchMention && matchNiveau && matchType;
+    });
   };
 
   useEffect(() => {
@@ -447,86 +548,217 @@ const Planning = () => {
   const [selectedMentions, setSelectedMentions] = useState([]);
   const [selectedNiveaux, setSelectedNiveaux] = useState([]);
 
+  const updateTeacherHours = (enseignantId, targetDate) => {
+    const selectedEns = ensignants.find(
+      (ens) => ens.id.toString() === enseignantId.toString(),
+    );
+
+    if (!selectedEns) {
+      setFilteredHoarire([]);
+      return;
+    }
+
+    const dispoEns = disponibilite.filter((d) =>
+      selectedEns.nom.includes(d.nomEns),
+    );
+
+    setFilteredDispo(dispoEns);
+
+    const dispoDuJour = dispoEns.filter(
+      (d) => formatDate(d.dateDispo) === formatDate(targetDate),
+    );
+
+    if (dispoDuJour.length === 0) {
+      setFilteredHoarire([]);
+
+      Swal.fire({
+        title: "Enseignant indisponible",
+        text: "Cet enseignant n'est pas disponible ce jour. Veuillez en choisir un autre !",
+        icon: "warning",
+        confirmButtonText: "OK",
+      });
+
+      return;
+    }
+
+    const toMinutes = (time) => {
+      const [hh, mm] = time.split(":").map(Number);
+      return hh * 60 + mm;
+    };
+
+    let hours = [];
+
+    dispoDuJour.forEach(({ hDeb, hFin }) => {
+      const startMin = toMinutes(hDeb);
+      const endMin = toMinutes(hFin);
+
+      const availableHours = horaire.filter((ho) => {
+        const time = toMinutes(ho.heure);
+        return time >= startMin && time <= endMin;
+      });
+
+      hours = [...hours, ...availableHours];
+    });
+
+    const uniqueHours = [...new Map(hours.map((h) => [h.heure, h])).values()];
+
+    setFilteredHoarire(uniqueHours);
+  };
+
+  // Vérifie si un enseignant est disponible à une date donnée
+  const isTeacherAvailable = (enseignant, targetDate) => {
+    if (!enseignant || !targetDate) return false;
+
+    const fullName = `${enseignant.nom} ${enseignant.prenom}`
+      .toLowerCase()
+      .trim();
+
+    return disponibilite.some((d) => {
+      const availabilityName = (d.nomEns || "").toLowerCase().trim();
+
+      const sameTeacher =
+        availabilityName === enseignant.nom.toLowerCase().trim() ||
+        availabilityName === fullName ||
+        fullName.includes(availabilityName);
+
+      const sameDate = formatDate(d.dateDispo) === formatDate(targetDate);
+
+      return sameTeacher && sameDate;
+    });
+  };
+
+  // Retourne la liste des enseignants disponibles à une date
+  const getAvailableTeachers = (targetDate) => {
+    return ensignants.filter((enseignant) =>
+      isTeacherAvailable(enseignant, targetDate),
+    );
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    let newValue = value;
 
+    const targetDate = selectedDate || currentDate;
+
+    // Changement du type d'emploi du temps
+    if (name === "type") {
+      if (value === "Hebdomadaire") {
+        // Pour Hebdomadaire : enseignants disponibles uniquement
+        setFilteredEns(getAvailableTeachers(targetDate));
+
+        if (formData.enseignantId) {
+          const selectedTeacher = ensignants.find(
+            (ens) => ens.id.toString() === formData.enseignantId.toString(),
+          );
+
+          if (
+            !selectedTeacher ||
+            !isTeacherAvailable(selectedTeacher, targetDate)
+          ) {
+            setFormData((prev) => ({
+              ...prev,
+              enseignantId: "",
+              matiereId: "",
+            }));
+
+            setFilteredMat([]);
+            setFilteredHoarire([]);
+
+            Swal.fire({
+              title: "Enseignant indisponible",
+              text: "L'enseignant sélectionné n'est pas disponible à cette date. Veuillez en choisir un autre.",
+              icon: "warning",
+              confirmButtonText: "Compris",
+            });
+          } else {
+            updateTeacherHours(formData.enseignantId, targetDate);
+          }
+        } else {
+          setFilteredHoarire([]);
+        }
+      } else {
+        // Pour Partiel et Semestriel : tous les enseignants
+        setFilteredEns(ensignants);
+        setFilteredHoarire(horaire);
+      }
+    }
+
+    // Sélection de l'enseignant
     if (name === "enseignantId") {
       const selectedEns = ensignants.find(
         (ens) => ens.id.toString() === value.toString(),
       );
 
-      if (selectedEns) {
-        const dispoEns = disponibilite.filter((d) =>
-          selectedEns.nom.includes(d.nomEns),
-        );
+      const requiresAvailability =
+        !formData.type || formData.type === "Hebdomadaire";
 
-        setFilteredDispo(dispoEns);
-
-        const dispoDuJour = dispoEns.filter(
-          (d) =>
-            formatDate(d.dateDispo) === formatDate(selectedDate || currentDate),
-        );
-
-        if (dispoDuJour.length === 0) {
-          setFilteredHoarire([]);
-          Swal.fire({
-            title: "Information",
-            text: "Désolé, enseignant non disponible ce jour. Veuillez en choisir un autre !",
-            icon: "info",
-            confirmButtonText: "OK",
-          });
-          return;
-        }
-
-        const toMinutes = (time) => {
-          const [hh, mm] = time.split(":").map(Number);
-          return hh * 60 + mm;
-        };
-
-        let hours = [];
-        dispoDuJour.forEach(({ hDeb, hFin }) => {
-          const startMin = toMinutes(hDeb);
-          const endMin = toMinutes(hFin);
-
-          const h = horaire.filter((ho) => {
-            const t = toMinutes(ho.heure);
-            return t >= startMin && t <= endMin;
-          });
-
-          hours = [...hours, ...h];
+      // Vérification de disponibilité pour Hebdomadaire
+      if (
+        requiresAvailability &&
+        selectedEns &&
+        !isTeacherAvailable(selectedEns, targetDate)
+      ) {
+        Swal.fire({
+          title: "Enseignant indisponible",
+          text: "Cet enseignant n'est pas disponible à la date sélectionnée. Veuillez en choisir un autre.",
+          icon: "warning",
+          confirmButtonText: "Compris",
         });
 
-        const uniqueHours = [
-          ...new Map(hours.map((h) => [h.heure, h])).values(),
-        ];
-        setFilteredHoarire(uniqueHours);
+        setFormData((prev) => ({
+          ...prev,
+          enseignantId: "",
+          matiereId: "",
+        }));
+
+        setFilteredMat([]);
+        setFilteredHoarire([]);
+        return;
       }
 
-      const ens = ensignants.filter((item) =>
-        item.id.toString().includes(value.toString()),
+      // Mise à jour des horaires
+      if (requiresAvailability) {
+        updateTeacherHours(value, targetDate);
+      } else {
+        setFilteredHoarire(horaire);
+      }
+
+      const ens = ensignants.filter(
+        (item) => item.id.toString() === value.toString(),
       );
-      setFilteredEns(ens);
 
-      if (ens.length > 0) {
-        const fullName1 = `${ens[0].nom} ${ens[0].prenom}`.toLowerCase().trim();
-        const fullName2 = `${ens[0].prenom} ${ens[0].nom}`.toLowerCase().trim();
+      setFilteredEns(
+        requiresAvailability ? getAvailableTeachers(targetDate) : ensignants,
+      );
 
-        const mat = matieres.filter((matItem) => {
-          return matItem.enseignants?.some((e) => {
+      // Conserver le filtrage des matières de l'enseignant
+      if (selectedEns) {
+        const fullName1 = `${selectedEns.nom} ${selectedEns.prenom}`
+          .toLowerCase()
+          .trim();
+
+        const fullName2 = `${selectedEns.prenom} ${selectedEns.nom}`
+          .toLowerCase()
+          .trim();
+
+        const mat = matieres.filter((matItem) =>
+          matItem.enseignants?.some((e) => {
             const ensNameInMat = e.toLowerCase().trim();
+
             return (
               ensNameInMat.includes(fullName1) ||
               ensNameInMat.includes(fullName2)
             );
-          });
-        });
+          }),
+        );
 
         setFilteredMat(mat);
       } else {
         setFilteredMat([]);
       }
-    } else if (name === "matiereId") {
+    }
+
+    // Sélection de la matière
+    else if (name === "matiereId") {
       const selectedMat = filteredMat.find(
         (mat) => mat.id.toString() === value.toString(),
       );
@@ -535,11 +767,13 @@ const Planning = () => {
         const ment = mentions.filter((mnt) =>
           selectedMat.mentionId?.includes(mnt.idMent),
         );
+
         setFilteredMent(ment);
 
         const niv = niveaux.filter((nv) =>
           selectedMat.niveauId?.includes(nv.idNiv),
         );
+
         setFilteredNiv(niv);
       } else {
         setFilteredMent([]);
@@ -549,16 +783,8 @@ const Planning = () => {
 
     setFormData((prev) => ({
       ...prev,
-      [name]: newValue,
+      [name]: value,
     }));
-  };
-
-  const formatDate = (date) => {
-    const d = new Date(date);
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
   };
 
   const askDelete = (id) => {
@@ -847,95 +1073,232 @@ const Planning = () => {
         />
       )}
 
-      <Calendar
-        className="bg-white shadow-lg rounded-lg p-6"
-        localizer={localizer}
-        culture="fr"
-        events={filteredEvents}
-        startAccessor="start"
-        endAccessor="end"
-        selectable
-        date={currentDate}
-        onNavigate={(date) => setCurrentDate(date)}
-        onSelectSlot={userRole === "Admin" ? null : handleSelectSlot}
-        defaultView="month"
-        views={["month", "week", "day"]}
-        view={currentView}
-        onView={(view) => setCurrentView(view)}
-        eventPropGetter={eventStyleGetter}
-        onSelectEvent={(event) => {
-          setSelectedEvent(event);
-          setModalMode("");
-          setShowModal(true);
-        }}
-        components={{
-          event: ({ event }) => {
-            const now = new Date();
-            const start = new Date(event.start);
-            const end = new Date(event.end);
+      {/* Navigation et commandes */}
+      <div className="bg-white rounded-xl border border-slate-200 p-4 mb-4 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setCurrentDate(addDays(currentDate, -7))}
+              className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50"
+            >
+              <span>←</span>
+            </button>
 
-            let currentStatus = "À venir";
-            let StatusIcon = FaRegClock;
-            let statusColor = "text-blue-200";
+            <button
+              onClick={() => setCurrentDate(new Date())}
+              className="px-3 py-2 text-sm font-medium border rounded-lg hover:bg-slate-50"
+            >
+              Aujourd'hui
+            </button>
 
-            if (now > end) {
-              currentStatus = "Terminé";
-              StatusIcon = FaCheckCircle;
-              statusColor = "text-green-300";
-            } else if (now >= start && now <= end) {
-              currentStatus = "En cours";
-              StatusIcon = FaPlayCircle;
-              statusColor = "text-white";
-            } else {
-              currentStatus = "À venir";
-              StatusIcon = FaRegClock;
-              statusColor = "text-yellow-100";
-            }
+            <button
+              onClick={() => setCurrentDate(addDays(currentDate, 7))}
+              className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50"
+            >
+              <span>→</span>
+            </button>
 
-            return (
-              <div className="p-2 text-sm leading-snug h-full flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center gap-1 font-bold">
-                    <span>
-                      {event.title} | Salle {event.salle}
-                    </span>
-                  </div>
-                  <div className="opacity-90">{event.prenomEns}</div>
-                </div>
+            <div className="ml-3">
+              <p className="font-semibold text-slate-800 capitalize">
+                {format(monday, "d MMMM", { locale: fr })} –{" "}
+                {format(sunday, "d MMMM yyyy", { locale: fr })}
+              </p>
+              <p className="text-xs text-slate-500">Planning hebdomadaire</p>
+            </div>
+          </div>
 
+          {can(userRole === "Admin" ? "admin" : "secretary", "addPlanning") && (
+            <button
+              onClick={() => handleNewCourse(currentDate)}
+              className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold shadow-sm transition"
+            >
+              <span className="text-lg">+</span>
+              Nouveau
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Grille hebdomadaire */}
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
+          <div className="grid grid-cols-7 min-w-[1120px]">
+            {weekDays.map((day, index) => {
+              const dayKey = formatDate(day);
+
+              const dayEvents = displayEvents
+                .filter((event) => formatDate(event.start) === dayKey)
+                .sort((a, b) => new Date(a.start) - new Date(b.start));
+
+              const isToday = dayKey === formatDate(new Date());
+
+              return (
                 <div
-                  className={`flex items-center gap-1 text-xs mt-2 font-medium ${statusColor}`}
+                  key={dayKey}
+                  className={`min-h-[450px] border-r border-slate-100 last:border-r-0 ${
+                    isToday ? "bg-blue-50/30" : "bg-white"
+                  }`}
                 >
-                  <StatusIcon size={14} />
-                  <span className="capitalize">{currentStatus}</span>
+                  {/* En-tête du jour */}
+                  <div
+                    className={`p-3 border-b border-slate-200 ${
+                      isToday ? "bg-blue-50" : "bg-slate-50"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-xs text-slate-500 uppercase font-semibold">
+                          {format(day, "EEEE", { locale: fr })}
+                        </p>
+
+                        <p
+                          className={`text-lg font-bold ${
+                            isToday ? "text-blue-700" : "text-slate-800"
+                          }`}
+                        >
+                          {format(day, "dd")}
+                        </p>
+                      </div>
+
+                      <span className="text-xs font-medium bg-white border border-slate-200 rounded-full px-2 py-1 text-slate-600">
+                        {dayEvents.length}
+                      </span>
+                    </div>
+
+                    {/* Bouton d'ajout uniquement du lundi au vendredi */}
+                    {index < 5 &&
+                      can(
+                        userRole === "Admin" ? "admin" : "secretary",
+                        "addPlanning",
+                      ) && (
+                        <button
+                          onClick={() => handleNewCourse(day)}
+                          className="mt-3 w-full flex items-center justify-center gap-1.5
+                              py-2 text-xs font-semibold
+                              text-blue-600 bg-white
+                              border border-blue-200 rounded-lg
+                              hover:bg-blue-50 hover:border-blue-300
+                              transition-colors"
+                        >
+                          <span className="text-base leading-none">+</span>
+                          Ajouter un cours
+                        </button>
+                      )}
+                  </div>
+
+                  {/* Liste des cours */}
+                  <div className="p-2 space-y-3">
+                    {index >= 5 ? (
+                      <div className="flex flex-col items-center justify-center py-12 px-3 text-center">
+                        <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mb-3">
+                          <span className="text-xl">☀️</span>
+                        </div>
+
+                        <p className="text-sm font-semibold text-slate-500">
+                          Week-end
+                        </p>
+
+                        <p className="text-xs text-slate-400 mt-1">
+                          Aucun cours prévu
+                        </p>
+                      </div>
+                    ) : dayEvents.length === 0 ? (
+                      <div className="flex flex-col items-center justify-center py-12 text-center">
+                        <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center mb-2">
+                          <span className="text-slate-400">−</span>
+                        </div>
+
+                        <p className="text-xs text-slate-400">Aucun cours</p>
+                      </div>
+                    ) : (
+                      dayEvents.map((event) => {
+                        const now = new Date();
+                        const start = new Date(event.start);
+                        const end = new Date(event.end);
+
+                        let status = "À venir";
+
+                        if (event.status === "Annulé") {
+                          status = "Annulé";
+                        } else if (now > end) {
+                          status = "Terminé";
+                        } else if (now >= start && now <= end) {
+                          status = "En cours";
+                        }
+
+                        const colors = {
+                          "En cours":
+                            "bg-blue-50 border-blue-400 text-blue-800",
+                          Terminé:
+                            "bg-emerald-50 border-emerald-400 text-emerald-800",
+                          "À venir":
+                            "bg-violet-50 border-violet-400 text-violet-800",
+                          Annulé: "bg-red-50 border-red-400 text-red-800",
+                        };
+
+                        return (
+                          <button
+                            key={event.numEd}
+                            onClick={() => {
+                              setSelectedEvent(event);
+                              setModalMode("");
+                              setShowModal(true);
+                            }}
+                            className={`w-full text-left p-3 rounded-lg border-l-4 ${
+                              colors[status]
+                            } hover:shadow-md transition duration-200 border-y border-r border-y-slate-100 border-r-slate-100`}
+                          >
+                            <p className="text-xs font-bold mb-1">
+                              {format(start, "HH:mm")} – {format(end, "HH:mm")}
+                            </p>
+
+                            <p className="text-sm font-bold leading-snug mb-2">
+                              {event.title}
+                            </p>
+
+                            <div className="space-y-1 text-xs opacity-80">
+                              <p>
+                                <span className="font-semibold">Salle :</span>{" "}
+                                {event.salle || "Non définie"}
+                              </p>
+
+                              <p>
+                                <span className="font-semibold">Prof :</span>{" "}
+                                {event.prenomEns} {event.nomEns}
+                              </p>
+
+                              <p>
+                                {event.niveau} · {event.mention}
+                              </p>
+                            </div>
+
+                            <div className="mt-3 pt-2 border-t border-current/10 flex items-center justify-between">
+                              <span className="text-[10px] font-semibold">
+                                {status}
+                              </span>
+
+                              <span className="text-[10px] opacity-60">
+                                {event.type}
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          },
-        }}
-        style={{ height: "90vh" }}
-        messages={{
-          today: "Aujourd'hui",
-          previous: "Précédent",
-          next: "Suivant",
-          month: "Mois",
-          week: "Semaine",
-          day: "Jour",
-          agenda: "Agenda",
-          date: "Date",
-          time: "Heure",
-          event: "Événement",
-          noEventsInRange: "Aucun événement dans cette période.",
-          showMore: (total) => `+ ${total} de plus`,
-        }}
-      />
+              );
+            })}
+          </div>
+        </div>
+      </div>
 
       {/* Formulaire de création */}
       {can(userRole === "Admin" ? "admin" : "secretary", "addPlanning") &&
         showForm &&
         selectedDate && (
           <PlanningForm
-            enseignants={ensignants}
+            enseignants={filteredEns}
             mentions={filteredMent}
             niveaux={filteredNiv}
             salles={salles}
@@ -947,6 +1310,7 @@ const Planning = () => {
             handleSubmit={handleSubmit}
             setShowModal={setShowForm}
             modalType={"create"}
+            availabilityLoading={availabilityLoading}
           />
         )}
 

@@ -21,5 +21,8 @@ public abstract class Utilisateur
     [Column(TypeName = "varchar(20)")]
     public string role { get; set; } = string.Empty;
     
+    public bool IsDeleted { get; set; } = false;
+    public DateTime? DeletedAt { get; set; }
+    
     public ICollection<Authentification> Authentifications{get;set;} = new List<Authentification>();
 }

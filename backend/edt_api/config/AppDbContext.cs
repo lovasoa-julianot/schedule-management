@@ -29,6 +29,7 @@ public class AppDbContext : DbContext
     public DbSet<Activite> Activites => Set<Activite>();
     public DbSet<MatiereMention> MatiereMentions => Set<MatiereMention>();
     public DbSet<MatiereNiveau> MatiereNiveaux => Set<MatiereNiveau>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -165,6 +166,19 @@ public class AppDbContext : DbContext
             .WithMany(m => m.matiereNiveau)
             .HasForeignKey(m => m.niveauId)
             .OnDelete(DeleteBehavior.Cascade);;
+
+        // Global soft-delete query filters
+        modelBuilder.Entity<Utilisateur>().HasQueryFilter(u => !u.IsDeleted);
+        modelBuilder.Entity<AnneeScolaire>().HasQueryFilter(a => !a.IsDeleted);
+        modelBuilder.Entity<Disponibilite>().HasQueryFilter(d => !d.IsDeleted);
+        modelBuilder.Entity<Edt>().HasQueryFilter(e => !e.IsDeleted);
+        modelBuilder.Entity<Matiere>().HasQueryFilter(m => !m.IsDeleted);
+        modelBuilder.Entity<Mention>().HasQueryFilter(m => !m.IsDeleted);
+        modelBuilder.Entity<Niveau>().HasQueryFilter(n => !n.IsDeleted);
+        modelBuilder.Entity<Salle>().HasQueryFilter(s => !s.IsDeleted);
+        modelBuilder.Entity<Message>().HasQueryFilter(m => !m.IsDeleted);
+        modelBuilder.Entity<CalendrierAcademique>().HasQueryFilter(c => !c.IsDeleted);
+        modelBuilder.Entity<Activite>().HasQueryFilter(a => !a.IsDeleted);
         
     }
 }

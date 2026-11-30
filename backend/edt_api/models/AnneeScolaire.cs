@@ -17,4 +17,6 @@ public class AnneeScolaire
     public string status {get;set;}
     
     public ICollection<Edt> edts { get; set; } = new List<Edt>();
+    public bool IsDeleted { get; set; } = false;
+    public DateTime? DeletedAt { get; set; }
 }

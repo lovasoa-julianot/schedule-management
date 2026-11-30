@@ -8,6 +8,8 @@ export const permissionsByRole = {
     profil: false,
     stats: true,
     config: true,
+    audit: true,
+    corbeille: true,
 
     addPlanning: false,
     add: true,

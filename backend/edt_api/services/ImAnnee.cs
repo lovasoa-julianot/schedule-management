@@ -57,8 +57,36 @@ public class ImAnnee : IAnnee
     {
         var res =  await _db.AnneeScolaires.FindAsync(id);
         if (res == null) return false;
+        res.IsDeleted = true;
+        res.DeletedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> RestoreAsync(int id)
+    {
+        var res = await _db.AnneeScolaires.IgnoreQueryFilters().FirstOrDefaultAsync(a => a.idAnnee == id);
+        if (res == null) return false;
+        res.IsDeleted = false;
+        res.DeletedAt = null;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> PermanentDeleteAsync(int id)
+    {
+        var res = await _db.AnneeScolaires.IgnoreQueryFilters().FirstOrDefaultAsync(a => a.idAnnee == id);
+        if (res == null) return false;
         _db.AnneeScolaires.Remove(res);
         await _db.SaveChangesAsync();
         return true;
+    }
+
+    public async Task<IEnumerable<AnneeDto>> GetDeletedAsync()
+    {
+        var res = await _db.AnneeScolaires.IgnoreQueryFilters()
+            .Where(a => a.IsDeleted)
+            .ToListAsync();
+        return _mapper.Map<IEnumerable<AnneeDto>>(res);
     }
 }

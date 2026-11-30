@@ -14,12 +14,25 @@ const PlanningForm = ({
   handleSubmit,
   setShowModal,
   modalType,
+  availabilityLoading,
 }) => {
-  // Formatage sécurisé de la date si elle existe
   const formattedDate =
     selectedDate instanceof Date
       ? selectedDate.toLocaleDateString()
       : selectedDate || "";
+
+  const isHebdomadaire = data.type === "Hebdomadaire";
+
+  const noAvailableTeacher =
+    isHebdomadaire && !availabilityLoading && enseignants.length === 0;
+
+  const disableDependentFields =
+    !data.type ||
+    (isHebdomadaire && (availabilityLoading || noAvailableTeacher));
+
+  const disableSubmit =
+    !data.type ||
+    (isHebdomadaire && (availabilityLoading || noAvailableTeacher));
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 overflow-y-auto">
@@ -69,181 +82,192 @@ const PlanningForm = ({
             </select>
           </div>
 
-          {/* Enseignant et Matière */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                Enseignant
-              </label>
-              <select
-                name="enseignantId"
-                value={data.enseignantId || ""}
-                onChange={handleChange}
-                className="w-full border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-700"
-                required
-              >
-                <option value="" disabled>
-                  Choisir un enseignant
-                </option>
-                {enseignants.length > 0 ? (
-                  enseignants.map((enseignant) => (
-                    <option key={enseignant.id} value={enseignant.id}>
-                      {enseignant.nom} {enseignant.prenom}
-                    </option>
-                  ))
-                ) : (
+          <fieldset
+            disabled={disableDependentFields}
+            className="space-y-4 border-0 p-0 m-0 min-w-0 disabled:opacity-50"
+          >
+            {/* Enseignant et Matière */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Enseignant
+                </label>
+                <select
+                  name="enseignantId"
+                  value={data.enseignantId || ""}
+                  onChange={handleChange}
+                  className="w-full border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-700"
+                  required
+                >
                   <option value="" disabled>
-                    Aucun enseignant disponible
+                    Choisir un enseignant
                   </option>
-                )}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                Matière
-              </label>
-              <select
-                name="matiereId"
-                value={data.matiereId || ""}
-                onChange={handleChange}
-                className="w-full border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-700"
-                required
-              >
-                <option value="" disabled>
-                  Choisir une matière
-                </option>
-                {matieres.length > 0 ? (
-                  matieres.map((matiere) => (
-                    <option key={matiere.id} value={matiere.id}>
-                      {matiere.nomMat}
+                  {enseignants.length > 0 ? (
+                    enseignants.map((enseignant) => (
+                      <option key={enseignant.id} value={enseignant.id}>
+                        {enseignant.nom} {enseignant.prenom}
+                      </option>
+                    ))
+                  ) : (
+                    <option value="" disabled>
+                      Aucun enseignant disponible à cette date
                     </option>
-                  ))
-                ) : (
-                  <option value="" disabled>
-                    Aucune matière disponible
-                  </option>
+                  )}
+                </select>
+                {data.type === "Hebdomadaire" && (
+                  <p className="text-xs text-slate-500 mt-1">
+                    Seuls les enseignants disponibles à la date sélectionnée
+                    sont affichés.
+                  </p>
                 )}
-              </select>
-            </div>
-          </div>
+              </div>
 
-          {/* Mention et Niveau */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Matière
+                </label>
+                <select
+                  name="matiereId"
+                  value={data.matiereId || ""}
+                  onChange={handleChange}
+                  className="w-full border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-700"
+                  required
+                >
+                  <option value="" disabled>
+                    Choisir une matière
+                  </option>
+                  {matieres.length > 0 ? (
+                    matieres.map((matiere) => (
+                      <option key={matiere.id} value={matiere.id}>
+                        {matiere.nomMat}
+                      </option>
+                    ))
+                  ) : (
+                    <option value="" disabled>
+                      Aucune matière disponible
+                    </option>
+                  )}
+                </select>
+              </div>
+            </div>
+
+            {/* Mention et Niveau */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Mention
+                </label>
+                <select
+                  name="mentionId"
+                  value={data.mentionId || ""}
+                  onChange={handleChange}
+                  className="w-full border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-700"
+                  required
+                >
+                  <option value="" disabled>
+                    Choisir une mention
+                  </option>
+                  {mentions.map((mention, index) => (
+                    <option key={index} value={mention.idMent}>
+                      {mention.nomMention}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Niveau
+                </label>
+                <select
+                  name="niveauId"
+                  value={data.niveauId || ""}
+                  onChange={handleChange}
+                  className="w-full border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-700"
+                  required
+                >
+                  <option value="" disabled>
+                    Choisir un niveau
+                  </option>
+                  {niveaux.map((niveau, index) => (
+                    <option key={index} value={niveau.idNiv}>
+                      {niveau.intitule}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* Salle */}
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                Mention
+                Salle
               </label>
               <select
-                name="mentionId"
-                value={data.mentionId || ""}
+                name="idSalle"
+                value={data.idSalle || ""}
                 onChange={handleChange}
                 className="w-full border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-700"
                 required
               >
                 <option value="" disabled>
-                  Choisir une mention
+                  Choisir une salle
                 </option>
-                {mentions.map((mention, index) => (
-                  <option key={index} value={mention.idMent}>
-                    {mention.nomMention}
+                {salles.map((salle, index) => (
+                  <option key={index} value={salle.idsalle}>
+                    {salle.nomsalle} ({salle.capacite} places)
                   </option>
                 ))}
               </select>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                Niveau
-              </label>
-              <select
-                name="niveauId"
-                value={data.niveauId || ""}
-                onChange={handleChange}
-                className="w-full border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-700"
-                required
-              >
-                <option value="" disabled>
-                  Choisir un niveau
-                </option>
-                {niveaux.map((niveau, index) => (
-                  <option key={index} value={niveau.idNiv}>
-                    {niveau.intitule}
+            {/* Horaires (Heure début et Heure fin) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Heure de début
+                </label>
+                <select
+                  name="hDeb"
+                  value={data.hDeb || ""}
+                  onChange={handleChange}
+                  className="w-full border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-700"
+                  required
+                >
+                  <option value="" disabled>
+                    Heure début
                   </option>
-                ))}
-              </select>
-            </div>
-          </div>
+                  {horaires.map((hour, index) => (
+                    <option key={index} value={hour.heure}>
+                      {hour.heure}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-          {/* Salle */}
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-              Salle
-            </label>
-            <select
-              name="idSalle"
-              value={data.idSalle || ""}
-              onChange={handleChange}
-              className="w-full border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-700"
-              required
-            >
-              <option value="" disabled>
-                Choisir une salle
-              </option>
-              {salles.map((salle, index) => (
-                <option key={index} value={salle.idsalle}>
-                  {salle.nomsalle} ({salle.capacite} places)
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Horaires (Heure début et Heure fin) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                Heure de début
-              </label>
-              <select
-                name="hDeb"
-                value={data.hDeb || ""}
-                onChange={handleChange}
-                className="w-full border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-700"
-                required
-              >
-                <option value="" disabled>
-                  Heure début
-                </option>
-                {horaires.map((hour, index) => (
-                  <option key={index} value={hour.heure}>
-                    {hour.heure}
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Heure de fin
+                </label>
+                <select
+                  name="hFin"
+                  value={data.hFin || ""}
+                  onChange={handleChange}
+                  className="w-full border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-700"
+                  required
+                >
+                  <option value="" disabled>
+                    Heure fin
                   </option>
-                ))}
-              </select>
+                  {horaires.map((hour, index) => (
+                    <option key={index} value={hour.heure}>
+                      {hour.heure}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
-
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                Heure de fin
-              </label>
-              <select
-                name="hFin"
-                value={data.hFin || ""}
-                onChange={handleChange}
-                className="w-full border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-700"
-                required
-              >
-                <option value="" disabled>
-                  Heure fin
-                </option>
-                {horaires.map((hour, index) => (
-                  <option key={index} value={hour.heure}>
-                    {hour.heure}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
+          </fieldset>
 
           {/* Boutons d'action */}
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 mt-6">
@@ -256,7 +280,12 @@ const PlanningForm = ({
             </button>
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-500/25 transition-all hover:scale-[1.02] active:scale-95"
+              disabled={disableSubmit}
+              className={`px-5 py-2.5 rounded-xl text-white text-sm font-semibold shadow-sm transition-all ${
+                disableSubmit
+                  ? "bg-slate-400 cursor-not-allowed opacity-60"
+                  : "bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/25 hover:scale-[1.02] active:scale-95"
+              }`}
             >
               {modalType === "create" ? "Enregistrer" : "Mettre à jour"}
             </button>

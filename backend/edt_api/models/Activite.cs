@@ -18,5 +18,7 @@ public class Activite
     public Matiere matiere { get; set; }
     
     public string enseignantId { get; set; }
-    public Enseignant enseignant {get;set;}
+    public Enseignant enseignant{get;set;}
+    public bool IsDeleted { get; set; } = false;
+    public DateTime? DeletedAt { get; set; }
 }

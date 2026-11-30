@@ -378,7 +378,8 @@ public class ImUtilisateur : IUtilisateur
         var res = await _db.Responsables.FindAsync(id);
         if (res == null) return false;
         
-        _db.Responsables.Remove(res);
+        res.IsDeleted = true;
+        res.DeletedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
         return true;
     }
@@ -388,8 +389,65 @@ public class ImUtilisateur : IUtilisateur
         var res = await _db.Enseignants.FindAsync(id);
         if (res == null) return false;
         
+        res.IsDeleted = true;
+        res.DeletedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> restoreAsync(string id)
+    {
+        var res = await _db.Responsables.IgnoreQueryFilters().FirstOrDefaultAsync(r => r.idUt == id);
+        if (res == null) return false;
+        res.IsDeleted = false;
+        res.DeletedAt = null;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> restoreTeacherAsync(string id)
+    {
+        var res = await _db.Enseignants.IgnoreQueryFilters().FirstOrDefaultAsync(r => r.idUt == id);
+        if (res == null) return false;
+        res.IsDeleted = false;
+        res.DeletedAt = null;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> permanentDeleteAsync(string id)
+    {
+        var res = await _db.Responsables.IgnoreQueryFilters().FirstOrDefaultAsync(r => r.idUt == id);
+        if (res == null) return false;
+        _db.Responsables.Remove(res);
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> permanentDeleteTeacherAsync(string id)
+    {
+        var res = await _db.Enseignants.IgnoreQueryFilters().FirstOrDefaultAsync(r => r.idUt == id);
+        if (res == null) return false;
         _db.Enseignants.Remove(res);
         await _db.SaveChangesAsync();
         return true;
+    }
+
+    public async Task<IEnumerable<ResponsableDto>> getDeletedResponsablesAsync()
+    {
+        var res = await _db.Responsables.IgnoreQueryFilters()
+            .Where(r => r.IsDeleted)
+            .Include(r => r.Authentifications)
+            .ToListAsync();
+        return _mapper.Map<IEnumerable<ResponsableDto>>(res);
+    }
+
+    public async Task<IEnumerable<EnseignantDto>> getDeletedTeachersAsync()
+    {
+        var res = await _db.Enseignants.IgnoreQueryFilters()
+            .Where(r => r.IsDeleted)
+            .Include(r => r.Authentifications)
+            .ToListAsync();
+        return _mapper.Map<IEnumerable<EnseignantDto>>(res);
     }
 }

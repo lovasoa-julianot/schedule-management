@@ -6,6 +6,7 @@ import {
   FiPhone,
   FiMapPin,
   FiUser,
+  FiX,
 } from "react-icons/fi";
 import {
   FaDownload,
@@ -16,6 +17,7 @@ import {
   FaFileExcel,
   FaUpload,
   FaTrashAlt,
+  FaChalkboardTeacher,
 } from "react-icons/fa";
 import TeacherForm from "./forms/teacher-form";
 import { jsPDF } from "jspdf";
@@ -38,19 +40,21 @@ import { Loader } from "./spin/Spinner";
 import Swal from "sweetalert2";
 import { can } from "../hooks/permission";
 
+const emptyForm = {
+  id: "",
+  nom: "",
+  prenom: "",
+  adresse: "",
+  phone: "",
+  genre: "",
+  grade: "",
+  email: "",
+};
+
 const Teacher = () => {
   const [enseignant, setEnseignant] = useState([]);
   const [filtered, setFiltered] = useState([]);
-  const [formData, setFormData] = useState({
-    id: "",
-    nom: "",
-    prenom: "",
-    adresse: "",
-    phone: "",
-    genre: "",
-    grade: "",
-    email: "",
-  });
+  const [formData, setFormData] = useState(emptyForm);
   const [loading, setLoading] = useState(false);
 
   const loadData = () => {
@@ -81,7 +85,7 @@ const Teacher = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const openModalEdit = (ens) => {
@@ -104,16 +108,7 @@ const Teacher = () => {
       .post("/user/add/teacher", formData)
       .then(() => {
         loadData();
-        setFormData({
-          id: "",
-          nom: "",
-          prenom: "",
-          adresse: "",
-          phone: "",
-          genre: "",
-          grade: "",
-          email: "",
-        });
+        setFormData(emptyForm);
         Swal.fire({
           title: "Succès",
           text: "Données enregistrées avec succès.",
@@ -142,16 +137,7 @@ const Teacher = () => {
       .put(`/user/teacher/${formData.id}`, formData)
       .then(() => {
         loadData();
-        setFormData({
-          id: "",
-          nom: "",
-          prenom: "",
-          adresse: "",
-          phone: "",
-          genre: "",
-          grade: "",
-          email: "",
-        });
+        setFormData(emptyForm);
         Swal.fire({
           title: "Succès",
           text: "Données modifiées avec succès.",
@@ -188,6 +174,7 @@ const Teacher = () => {
       })
       .finally(() => {
         setConfirmDelete(false);
+        setDeleteId(null);
       });
   };
 
@@ -204,23 +191,16 @@ const Teacher = () => {
       " " +
       (ens.phone || "") +
       " " +
-      (ens.genre || "")
+      (ens.genre || "") +
+      " " +
+      (ens.email || "")
     )
       .toLowerCase()
       .includes(searchfield.toLowerCase()),
   );
 
   const openModal = () => {
-    setFormData({
-      id: "",
-      nom: "",
-      prenom: "",
-      adresse: "",
-      phone: "",
-      genre: "",
-      grade: "",
-      email: "",
-    });
+    setFormData(emptyForm);
     setShowModal(true);
   };
 
@@ -228,32 +208,34 @@ const Teacher = () => {
     if (enseignant.length > 0) {
       const ws = XLSX.utils.json_to_sheet(enseignant);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, `Enseignant`);
+      XLSX.utils.book_append_sheet(wb, ws, "Enseignant");
       XLSX.writeFile(wb, "enseignants.xlsx");
     }
+    handleCloseExportMenu();
   };
 
   const ExportPDF = () => {
     const doc = new jsPDF();
     const colonnes = ["NOM", "PRENOM", "GENRE", "GRADE", "TELEPHONE"];
     if (enseignant.length > 0) {
-      const ligne = enseignant.map((ligne) => [
-        (ligne.nom || "").toUpperCase(),
-        ligne.prenom || "",
-        ligne.genre || "",
-        ligne.grade || "",
-        ligne.phone || "",
+      const ligne = enseignant.map((item) => [
+        (item.nom || "").toUpperCase(),
+        item.prenom || "",
+        item.genre || "",
+        item.grade || "",
+        item.phone || "",
       ]);
 
-      doc.text(`Liste des enseignants`, 15, 10);
+      doc.text("Liste des enseignants", 15, 10);
       doc.autoTable({
         head: [colonnes],
         body: ligne,
         startY: 20,
       });
 
-      doc.save(`liste_enseignants.pdf`);
+      doc.save("liste_enseignants.pdf");
     }
+    handleCloseExportMenu();
   };
 
   const [anchorElImport, setAnchorElImport] = useState(null);
@@ -334,7 +316,7 @@ const Teacher = () => {
               }
             }, 100);
           })
-          .catch((err) => {
+          .catch(() => {
             clearInterval(interval);
             setImporting(false);
             Swal.fire({
@@ -351,8 +333,8 @@ const Teacher = () => {
       },
     });
 
+    e.target.value = "";
     handleCloseImportMenu();
-    handleCloseExportMenu();
   };
 
   const [userRole, setUserRole] = useState(null);
@@ -364,12 +346,26 @@ const Teacher = () => {
       .catch(() => setUserRole(null));
   }, []);
 
+  const canEdit = can(userRole === "Admin" ? "admin" : "secretary", "edit");
+
+  const getGenreBadgeStyle = (genre) => {
+    const normalized = (genre || "").toLowerCase();
+    if (normalized.startsWith("m")) {
+      return "bg-sky-50 text-sky-700 border border-sky-200/80";
+    }
+    if (normalized.startsWith("f")) {
+      return "bg-pink-50 text-pink-700 border border-pink-200/80";
+    }
+    return "bg-slate-100 text-slate-600 border border-slate-200/70";
+  };
+
   return (
-    <div className="teacher-container min-h-screen p-6 md:p-8 bg-slate-50/70 font-sans">
+    <div className="teacher-container min-h-screen p-5 sm:p-6 md:p-8 bg-slate-50/70 font-sans">
       {showAlert && alert && (
         <AlertInfo alert={alert} setShowAlert={setShowAlert} />
       )}
 
+      {/* Modale de progression d'import CSV */}
       <Dialog
         open={importing}
         maxWidth="xs"
@@ -388,27 +384,39 @@ const Teacher = () => {
             value={progress}
             className="h-2.5 rounded-full"
           />
-          <p className="text-center text-sm font-semibold text-indigo-600">
+          <p className="text-center text-sm font-semibold text-ift-primary">
             {progress} %
           </p>
         </DialogContent>
       </Dialog>
 
       {/* En-tête de la page */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white p-6 rounded-2xl shadow-xs border border-slate-100 mb-6">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-            {userRole === "Admin"
-              ? "Gestion des enseignants"
-              : "Liste des enseignants"}
-          </h2>
-          <p className="text-sm text-slate-500 mt-1">
-            Consultez, gérez et exportez les dossiers du corps enseignant.
-          </p>
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-ift-white p-6 rounded-2xl shadow-xs border-b-2 border-ift-primary mb-6">
+        <div className="flex items-start sm:items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-ift-primary text-ift-white flex items-center justify-center shrink-0 shadow-xs">
+            <FaChalkboardTeacher className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                {userRole === "Admin"
+                  ? "Gestion des enseignants"
+                  : "Liste des enseignants"}
+              </h2>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-ift-primary border border-indigo-100">
+                {loading
+                  ? "…"
+                  : `${filter.length} ${filter.length > 1 ? "enseignants" : "enseignant"}`}
+              </span>
+            </div>
+            <p className="text-sm text-slate-500 mt-1">
+              Consultez, gérez et exportez les dossiers du corps enseignant.
+            </p>
+          </div>
         </div>
 
-        {/* Barre de recherche moderne */}
-        <div className="w-full md:w-80">
+        {/* Barre de recherche */}
+        <div className="w-full lg:w-80">
           <div className="relative">
             <div className="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none">
               <FiSearch className="w-4 h-4 text-slate-400" />
@@ -417,23 +425,34 @@ const Teacher = () => {
               type="search"
               value={searchfield}
               onChange={(e) => setSearchfield(e.target.value)}
-              className="w-full border border-slate-200 bg-white py-2.5 ps-10 pe-4 text-sm text-slate-800 rounded-xl shadow-xs transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
-              placeholder="Rechercher un enseignant..."
+              className="w-full border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white py-2.5 ps-10 pe-9 text-sm text-slate-800 rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-ift-primary"
+              placeholder="Nom, grade, contact, adresse..."
             />
+            {searchfield && (
+              <button
+                type="button"
+                onClick={() => setSearchfield("")}
+                className="absolute inset-y-0 end-0 flex items-center pe-3 text-slate-400 hover:text-slate-600"
+                title="Effacer la recherche"
+              >
+                <FiX className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </div>
       </div>
 
       {/* Barre d'outils secondaire (Export / Import / Ajout) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Bouton Export */}
           <div className="relative">
             <button
+              type="button"
               onClick={handleOpenExportMenu}
-              className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs transition-all hover:bg-slate-50"
+              className="flex items-center gap-2 rounded-xl border border-slate-200 bg-ift-white px-4 py-2 text-sm font-medium text-slate-700 shadow-2xs transition-all hover:bg-slate-50 hover:border-slate-300 cursor-pointer"
             >
-              <FaFileExport className="w-4 h-4 text-slate-500" />
+              <FaFileExport className="w-3.5 h-3.5 text-ift-primary" />
               <span>Exporter</span>
             </button>
             <Menu
@@ -441,20 +460,21 @@ const Teacher = () => {
               open={openExportMenu}
               onClose={handleCloseExportMenu}
               PaperProps={{
-                className: "rounded-xl shadow-lg border border-slate-100 mt-2",
+                className:
+                  "rounded-xl shadow-lg border border-slate-100 mt-1.5 min-w-[160px]",
               }}
             >
               <MenuItem
                 onClick={ExportPDF}
-                className="flex items-center gap-2.5 text-sm py-2.5"
+                className="flex items-center gap-2.5 text-sm py-2.5 px-4"
               >
                 <FaFilePdf className="w-4 h-4 text-rose-500" /> Format PDF
               </MenuItem>
               <MenuItem
                 onClick={ExportExcel}
-                className="flex items-center gap-2.5 text-sm py-2.5"
+                className="flex items-center gap-2.5 text-sm py-2.5 px-4"
               >
-                <FaFileExcel className="w-4 h-4 text-emerald-500" /> Format
+                <FaFileExcel className="w-4 h-4 text-emerald-600" /> Format
                 Excel
               </MenuItem>
             </Menu>
@@ -464,10 +484,11 @@ const Teacher = () => {
           {can(userRole === "Admin" ? "admin" : "secretary", "import") && (
             <div className="relative">
               <button
+                type="button"
                 onClick={handleOpenImportMenu}
-                className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs transition-all hover:bg-slate-50"
+                className="flex items-center gap-2 rounded-xl border border-slate-200 bg-ift-white px-4 py-2 text-sm font-medium text-slate-700 shadow-2xs transition-all hover:bg-slate-50 hover:border-slate-300 cursor-pointer"
               >
-                <FaFileImport className="w-4 h-4 text-slate-500" />
+                <FaFileImport className="w-3.5 h-3.5 text-ift-primary" />
                 <span>Importer</span>
               </button>
               <Menu
@@ -476,12 +497,12 @@ const Teacher = () => {
                 onClose={handleCloseImportMenu}
                 PaperProps={{
                   className:
-                    "rounded-xl shadow-lg border border-slate-100 mt-2",
+                    "rounded-xl shadow-lg border border-slate-100 mt-1.5 min-w-[210px]",
                 }}
               >
-                <MenuItem className="text-sm py-2.5">
+                <MenuItem className="text-sm py-2.5 px-4">
                   <label className="flex items-center gap-2.5 cursor-pointer w-full">
-                    <FaUpload className="w-4 h-4 text-indigo-500" />
+                    <FaUpload className="w-3.5 h-3.5 text-indigo-600" />
                     Importer un fichier CSV
                     <input
                       type="file"
@@ -493,10 +514,10 @@ const Teacher = () => {
                 </MenuItem>
                 <MenuItem
                   onClick={downloadCsvTemplate}
-                  className="flex items-center gap-2.5 text-sm py-2.5"
+                  className="flex items-center gap-2.5 text-sm py-2.5 px-4"
                 >
-                  <FaDownload className="w-4 h-4 text-slate-500" /> Télécharger
-                  le template CSV
+                  <FaDownload className="w-3.5 h-3.5 text-slate-500" />{" "}
+                  Télécharger le modèle CSV
                 </MenuItem>
               </Menu>
             </div>
@@ -506,8 +527,9 @@ const Teacher = () => {
         {/* Bouton Nouveau */}
         {can(userRole === "Admin" ? "admin" : "secretary", "add") && (
           <button
+            type="button"
             onClick={openModal}
-            className="flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-500/25 transition-all hover:scale-[1.02] active:scale-95"
+            className="flex items-center justify-center gap-2 rounded-xl bg-ift-primary hover:opacity-95 px-4 py-2.5 text-sm font-semibold text-ift-white shadow-sm transition-all active:scale-[0.98] cursor-pointer"
           >
             <FiPlus className="w-4 h-4" />
             <span>Nouveau enseignant</span>
@@ -542,27 +564,25 @@ const Teacher = () => {
         />
       )}
 
-      {/* Tableau moderne type carte */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+      {/* Tableau moderne */}
+      <div className="bg-ift-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="min-w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-100 text-slate-500 text-xs font-semibold uppercase tracking-wider">
-                <th className="px-5 py-3.5">#</th>
+              <tr className="bg-slate-50/90 border-b border-slate-200/70 text-slate-500 text-[11px] font-bold uppercase tracking-wider">
+                <th className="px-5 py-3.5 w-14">#</th>
                 <th className="px-5 py-3.5">Enseignant</th>
                 <th className="px-5 py-3.5">Genre</th>
                 <th className="px-5 py-3.5">Grade</th>
                 <th className="px-5 py-3.5">Contact</th>
                 <th className="px-5 py-3.5">Adresse</th>
-                {can(userRole === "Admin" ? "admin" : "secretary", "edit") && (
-                  <th className="px-5 py-3.5 text-end">Actions</th>
-                )}
+                {canEdit && <th className="px-5 py-3.5 text-end">Actions</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-20 text-center">
+                  <td colSpan={canEdit ? 7 : 6} className="py-20 text-center">
                     <Loader />
                   </td>
                 </tr>
@@ -573,20 +593,20 @@ const Teacher = () => {
                   return (
                     <tr
                       key={ens.id || index}
-                      className="hover:bg-slate-50/60 transition-colors group"
+                      className="hover:bg-indigo-50/25 transition-colors group"
                     >
-                      <td className="px-5 py-4 font-medium text-slate-400">
-                        {index + 1}
+                      <td className="px-5 py-4 font-mono text-xs font-medium text-slate-400">
+                        {String(index + 1).padStart(2, "0")}
                       </td>
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-700 font-bold text-xs tracking-wide shrink-0">
+                          <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-ift-primary font-bold text-xs tracking-wide shrink-0">
                             {initials || <FiUser className="w-4 h-4" />}
                           </div>
                           <div>
-                            <p className="font-semibold text-slate-900 uppercase">
+                            <p className="font-semibold text-slate-900 uppercase leading-snug">
                               {ens.nom}{" "}
-                              <span className="font-normal capitalize">
+                              <span className="font-medium capitalize text-slate-700">
                                 {ens.prenom}
                               </span>
                             </p>
@@ -594,47 +614,80 @@ const Teacher = () => {
                         </div>
                       </td>
                       <td className="px-5 py-4">
-                        <span className="inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-full bg-slate-100 text-slate-600">
+                        <span
+                          className={`inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-full ${getGenreBadgeStyle(
+                            ens.genre,
+                          )}`}
+                        >
                           {ens.genre || "N/A"}
                         </span>
                       </td>
-                      <td className="px-5 py-4 font-medium text-slate-800">
-                        {ens.grade || "N/A"}
+                      <td className="px-5 py-4">
+                        {ens.grade ? (
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-800">
+                            {ens.grade}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-slate-400 italic">
+                            Non défini
+                          </span>
+                        )}
                       </td>
                       <td className="px-5 py-4">
-                        <div className="flex flex-col gap-0.5">
-                          <span className="flex items-center gap-1.5 text-xs text-slate-600 font-medium">
-                            <FiPhone className="w-3.5 h-3.5 text-slate-400" />{" "}
-                            {ens.phone || "N/A"}
-                          </span>
-                          <span className="flex items-center gap-1.5 text-xs text-slate-400">
-                            <FiMail className="w-3.5 h-3.5" />{" "}
-                            {ens.email || "Aucun email"}
-                          </span>
+                        <div className="flex flex-col gap-1">
+                          {ens.phone ? (
+                            <a
+                              href={`tel:${ens.phone}`}
+                              className="inline-flex items-center gap-1.5 text-xs text-slate-700 hover:text-ift-primary font-medium w-fit"
+                            >
+                              <FiPhone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              <span>{ens.phone}</span>
+                            </a>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
+                              <FiPhone className="w-3.5 h-3.5 shrink-0" />
+                              <span>N/A</span>
+                            </span>
+                          )}
+                          {ens.email ? (
+                            <a
+                              href={`mailto:${ens.email}`}
+                              className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-ift-primary w-fit"
+                            >
+                              <FiMail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              <span className="truncate max-w-[200px]">
+                                {ens.email}
+                              </span>
+                            </a>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 text-xs text-slate-400 italic">
+                              <FiMail className="w-3.5 h-3.5 shrink-0" />
+                              <span>Aucun email</span>
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td className="px-5 py-4 text-slate-600">
-                        <span className="flex items-center gap-1 text-xs">
-                          <FiMapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />{" "}
-                          {ens.adresse || "N/A"}
+                        <span className="inline-flex items-center gap-1.5 text-xs">
+                          <FiMapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span>{ens.adresse || "N/A"}</span>
                         </span>
                       </td>
-                      {can(
-                        userRole === "Admin" ? "admin" : "secretary",
-                        "edit",
-                      ) && (
+                      {canEdit && (
                         <td className="px-5 py-4 text-end">
-                          <div className="flex items-center justify-end gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+                          <div className="inline-flex items-center justify-end gap-1.5">
                             <button
+                              type="button"
                               onClick={() => openModalEdit(ens)}
-                              className="text-slate-400 hover:text-indigo-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+                              className="text-slate-500 hover:text-ift-primary p-2 rounded-lg hover:bg-indigo-50 transition-colors cursor-pointer"
                               title="Modifier"
                             >
                               <FaEdit className="w-4 h-4" />
                             </button>
                             <button
+                              type="button"
                               onClick={() => askDelete(ens.id)}
-                              className="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+                              className="text-slate-500 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
                               title="Supprimer"
                             >
                               <FaTrashAlt className="w-4 h-4" />
@@ -647,8 +700,25 @@ const Teacher = () => {
                 })
               ) : (
                 <tr>
-                  <td colSpan="7" className="text-center py-16 text-slate-400">
-                    Aucun enseignant trouvé.
+                  <td
+                    colSpan={canEdit ? 7 : 6}
+                    className="text-center py-16 px-4"
+                  >
+                    <div className="flex flex-col items-center justify-center gap-2 text-slate-400">
+                      <FiSearch className="w-8 h-8 text-slate-300" />
+                      <p className="text-sm font-medium text-slate-500">
+                        Aucun enseignant trouvé.
+                      </p>
+                      {searchfield && (
+                        <button
+                          type="button"
+                          onClick={() => setSearchfield("")}
+                          className="mt-1 text-xs font-semibold text-ift-primary hover:underline cursor-pointer"
+                        >
+                          Réinitialiser la recherche
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               )}

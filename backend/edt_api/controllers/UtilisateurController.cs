@@ -83,7 +83,7 @@ public class UtilisateurController : ControllerBase
     }
 
     [HttpPost("auth/verify")]
-    public async Task<ActionResult> checkEmailUser([FromBody] string email)
+    public async Task<ActionResult> CheckEmailUser([FromBody] string email)
     {
         var created = await _service.checkEmailResponsable(email);
         if (!created)
@@ -181,6 +181,42 @@ public class UtilisateurController : ControllerBase
     public async Task<IActionResult> DeleteTeacher(string id)
     {
         var ok = await _service.deleteTeacherAsync(id);
+        return ok ? NoContent() : NotFound();
+    }
+
+    [HttpGet("deleted/responsables")]
+    public async Task<IActionResult> GetDeletedResponsables()
+        => Ok(await _service.getDeletedResponsablesAsync());
+
+    [HttpGet("deleted/teachers")]
+    public async Task<IActionResult> GetDeletedTeachers()
+        => Ok(await _service.getDeletedTeachersAsync());
+
+    [HttpPut("restore/responsable/{id}")]
+    public async Task<IActionResult> RestoreResponsable(string id)
+    {
+        var ok = await _service.restoreAsync(id);
+        return ok ? NoContent() : NotFound();
+    }
+
+    [HttpPut("restore/teacher/{id}")]
+    public async Task<IActionResult> RestoreTeacher(string id)
+    {
+        var ok = await _service.restoreTeacherAsync(id);
+        return ok ? NoContent() : NotFound();
+    }
+
+    [HttpDelete("permanent/responsable/{id}")]
+    public async Task<IActionResult> PermanentDeleteResponsable(string id)
+    {
+        var ok = await _service.permanentDeleteAsync(id);
+        return ok ? NoContent() : NotFound();
+    }
+
+    [HttpDelete("permanent/teacher/{id}")]
+    public async Task<IActionResult> PermanentDeleteTeacher(string id)
+    {
+        var ok = await _service.permanentDeleteTeacherAsync(id);
         return ok ? NoContent() : NotFound();
     }
 }

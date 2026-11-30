@@ -161,8 +161,36 @@ public class ImDisponibilite : IDisponibilite
     {
         var  res = await _db.Disponibilites.FindAsync(id);
         if (res == null) return false;
+        res.IsDeleted = true;
+        res.DeletedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> RestoreAsync(string id)
+    {
+        var res = await _db.Disponibilites.IgnoreQueryFilters().FirstOrDefaultAsync(d => d.numDispo == id);
+        if (res == null) return false;
+        res.IsDeleted = false;
+        res.DeletedAt = null;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> PermanentDeleteAsync(string id)
+    {
+        var res = await _db.Disponibilites.IgnoreQueryFilters().FirstOrDefaultAsync(d => d.numDispo == id);
+        if (res == null) return false;
         _db.Disponibilites.Remove(res);
         await _db.SaveChangesAsync();
         return true;
+    }
+
+    public async Task<IEnumerable<DispoDto>> GetDeletedAsync()
+    {
+        var res = await _db.Disponibilites.IgnoreQueryFilters()
+            .Where(d => d.IsDeleted)
+            .ToListAsync();
+        return _mapper.Map<IEnumerable<DispoDto>>(res);
     }
 }

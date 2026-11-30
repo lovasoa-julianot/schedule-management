@@ -13,4 +13,6 @@ public class Mention
     
     public ICollection<Edt> edts { get; set; } = new List<Edt>();
     public ICollection<MatiereMention>  matiereMention { get; set; } = new List<MatiereMention>();
+    public bool IsDeleted { get; set; } = false;
+    public DateTime? DeletedAt { get; set; }
 }

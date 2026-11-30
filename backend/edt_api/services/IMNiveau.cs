@@ -56,8 +56,36 @@ public class IMNiveau: INiveau
         var res = await _db.Niveaux.FindAsync(id);
         if (res == null) return false;
         
+        res.IsDeleted = true;
+        res.DeletedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> restoreAsync(int id)
+    {
+        var res = await _db.Niveaux.IgnoreQueryFilters().FirstOrDefaultAsync(n => n.idNiv == id);
+        if (res == null) return false;
+        res.IsDeleted = false;
+        res.DeletedAt = null;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> permanentDeleteAsync(int id)
+    {
+        var res = await _db.Niveaux.IgnoreQueryFilters().FirstOrDefaultAsync(n => n.idNiv == id);
+        if (res == null) return false;
         _db.Niveaux.Remove(res);
         await _db.SaveChangesAsync();
         return true;
+    }
+
+    public async Task<IEnumerable<NiveauDto>> getDeletedAsync()
+    {
+        var res = await _db.Niveaux.IgnoreQueryFilters()
+            .Where(n => n.IsDeleted)
+            .ToListAsync();
+        return _mapper.Map<IEnumerable<NiveauDto>>(res);
     }
 }

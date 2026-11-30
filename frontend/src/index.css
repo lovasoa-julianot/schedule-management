@@ -2,20 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* Couleurs institutionnelles IFT */
+  --ift-primary: #19256c;
+  --ift-secondary: #dea400;
+  --ift-white: #ffffff;
+
+  /* Couleurs complémentaires */
+  --ift-background: #f5f7fc;
+  --ift-text: #19256c;
+
+  /* Couleurs des composants */
+  --ift-border: #e2e8f0;
+  --ift-muted: #64748b;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu",
+    "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+  font-family:
+    source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
 }
-
 
 @keyframes slide-in-right {
   from {
@@ -30,4 +44,3 @@ code {
 .animate-slide-in-right {
   animation: slide-in-right 0.3s ease-out forwards;
 }
-

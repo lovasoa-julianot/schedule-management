@@ -15,4 +15,6 @@ public class Disponibilite
     public string semaine { get; set; }
     public string enseignantId {get; set;}
     public Enseignant enseignant{get; set;}
+    public bool IsDeleted { get; set; } = false;
+    public DateTime? DeletedAt { get; set; }
 }

@@ -1,5 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { FaChalkboardTeacher, FaDoorOpen, FaCalendarAlt } from "react-icons/fa";
+import {
+  FaChalkboardTeacher,
+  FaDoorOpen,
+  FaCalendarAlt,
+  FaUsers,
+} from "react-icons/fa";
 import PieCard from "./chart/pie";
 import Select from "react-select";
 import api from "../hooks/api";
@@ -209,81 +214,108 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6 pb-12">
-      {/* En-tête de bienvenue */}
-      <div className="bg-white p-6 rounded-2xl shadow-xs border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Bienvenue sur{" "}
-            <span className="font-extrabold text-indigo-600">
-              Sched<span className="text-blue-500">Connect</span>
-            </span>
-          </h2>
-          <p className="text-sm text-slate-500 mt-1">
-            Voici un aperçu global de l'activité et des plannings de votre
-            établissement.
-          </p>
-        </div>
-      </div>
-
       {/* Cartes de statistiques (KPIs) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div className="bg-white shadow-xs border border-slate-100 rounded-2xl p-6 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-              Total enseignants
-            </p>
-            {loading ? (
-              <div className="mt-2">
-                <Loader />
-              </div>
-            ) : (
-              <p className="text-3xl font-extrabold text-slate-900 mt-1">
-                {enseignants?.length}
+        <div className="bg-ift-white shadow-sm border-b-2 border-ift-primary rounded-xl px-6 py-4 flex items-center justify-between gap-4">
+          {/* Gauche + Centre */}
+          <div className="flex items-center gap-5">
+            {/* Cercle sombre à gauche */}
+            <div className="w-14 h-14 shrink-0 rounded-full bg-ift-primary flex items-center justify-center text-ift-white shadow-sm">
+              <FaUsers className="w-6 h-6" />
+            </div>
+
+            {/* Libellé + Chiffre */}
+            <div>
+              <p className="text-xs font-bold text-ift-primary uppercase tracking-wider">
+                Enseignants
               </p>
-            )}
+              {loading ? (
+                <div className="mt-1">
+                  <Loader />
+                </div>
+              ) : (
+                <p className="text-3xl font-extrabold text-ift-primary leading-tight">
+                  {enseignants?.length}
+                </p>
+              )}
+            </div>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
-            <FaChalkboardTeacher className="w-6 h-6" />
+
+          {/* Grande icône claire à droite */}
+          <div className="text-indigo-100 pointer-events-none select-none">
+            <FaUsers className="w-16 h-16" />
           </div>
         </div>
 
-        <div className="bg-white shadow-xs border border-slate-100 rounded-2xl p-6 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-              Total salles
-            </p>
-            {loading ? (
-              <div className="mt-2">
-                <Loader />
-              </div>
-            ) : (
-              <p className="text-3xl font-extrabold text-slate-900 mt-1">
-                {salles?.length}
+        {/* Carte Salles disponibles */}
+        <div className="bg-ift-white shadow-sm border-b-2 border-ift-primary rounded-xl px-6 py-4 flex items-center justify-between gap-4">
+          {/* Gauche + Centre */}
+          <div className="flex items-center gap-5">
+            {/* Cercle sombre à gauche */}
+            <div className="w-14 h-14 shrink-0 rounded-full bg-ift-primary flex items-center justify-center text-ift-white shadow-sm">
+              <FaDoorOpen className="w-6 h-6" />
+            </div>
+
+            {/* Libellé + Chiffre + Total existant */}
+            <div>
+              <p className="text-xs font-bold text-ift-primary uppercase tracking-wider">
+                Salles disponibles
               </p>
-            )}
+              {loading ? (
+                <div className="mt-1">
+                  <Loader />
+                </div>
+              ) : (
+                <>
+                  <p className="text-3xl font-extrabold text-ift-primary leading-tight">
+                    {salles?.length ?? 0}
+                  </p>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Total existant :{" "}
+                    <span className="font-semibold text-ift-primary">
+                      {salles?.length ?? 0}
+                    </span>
+                  </p>
+                </>
+              )}
+            </div>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600">
-            <FaDoorOpen className="w-6 h-6" />
+
+          {/* Grande icône claire à droite */}
+          <div className="text-indigo-100 pointer-events-none select-none">
+            <FaDoorOpen className="w-16 h-16" />
           </div>
         </div>
 
-        <div className="bg-white shadow-xs border border-slate-100 rounded-2xl p-6 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-              Plannings en cours
-            </p>
-            {loading ? (
-              <div className="mt-2">
-                <Loader />
-              </div>
-            ) : (
-              <p className="text-3xl font-extrabold text-slate-900 mt-1">
-                {progressPlan?.length ?? "0"}
+        {/* Carte Cours cette semaine */}
+        <div className="bg-ift-white shadow-sm border-b-2 border-ift-primary rounded-xl px-6 py-4 flex items-center justify-between gap-4">
+          {/* Gauche + Centre */}
+          <div className="flex items-center gap-5">
+            {/* Cercle sombre à gauche */}
+            <div className="w-14 h-14 shrink-0 rounded-full bg-ift-primary flex items-center justify-center text-ift-white shadow-sm">
+              <FaCalendarAlt className="w-6 h-6" />
+            </div>
+
+            {/* Libellé + Chiffre */}
+            <div>
+              <p className="text-xs font-bold text-ift-primary uppercase tracking-wider">
+                Cours cette semaine
               </p>
-            )}
+              {loading ? (
+                <div className="mt-1">
+                  <Loader />
+                </div>
+              ) : (
+                <p className="text-3xl font-extrabold text-ift-primary leading-tight">
+                  {progressPlan?.length ?? "0"}
+                </p>
+              )}
+            </div>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-pink-50 border border-pink-100 flex items-center justify-center text-pink-600">
-            <FaCalendarAlt className="w-6 h-6" />
+
+          {/* Grande icône claire à droite */}
+          <div className="text-indigo-100 pointer-events-none select-none">
+            <FaCalendarAlt className="w-16 h-16" />
           </div>
         </div>
       </div>
@@ -291,10 +323,10 @@ const Dashboard = () => {
       {/* Grille principale : Plannings du jour & Diversité de genre */}
       <div className="grid gap-6 grid-cols-1 xl:grid-cols-3">
         {/* Plannings aujourd'hui */}
-        <div className="xl:col-span-2 bg-white shadow-xs border border-slate-100 rounded-2xl p-6 flex flex-col">
+        <div className="xl:col-span-2 bg-ift-white shadow-sm border border-ift-border rounded-2xl p-6 flex flex-col">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
-            <h3 className="text-lg font-bold text-slate-900">
-              Plannings aujourd'hui
+            <h3 className="text-lg font-bold text-ift-primary">
+              Cours d'aujourd'hui
             </h3>
 
             <div className="flex flex-col sm:flex-row items-center gap-3">
@@ -317,10 +349,10 @@ const Dashboard = () => {
             </div>
           </div>
 
-          <div className="border border-slate-100 rounded-xl overflow-hidden flex-1">
+          <div className="border border-ift-border rounded-xl overflow-hidden flex-1">
             <div className="max-h-[300px] overflow-y-auto">
               <table className="min-w-full text-left border-collapse">
-                <thead className="bg-slate-50 text-slate-400 font-semibold text-xs uppercase tracking-wider sticky top-0 border-b border-slate-100">
+                <thead className="bg-ift-background text-ift-muted font-semibold text-xs uppercase tracking-wider sticky top-0 border-b border-ift-border">
                   <tr>
                     <th className="px-4 py-3">#</th>
                     <th className="px-4 py-3">Horaire</th>
@@ -329,17 +361,18 @@ const Dashboard = () => {
                     <th className="px-4 py-3">Salle</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
+
+                <tbody className="divide-y divide-ift-border text-sm">
                   {filteredProgressPlan && filteredProgressPlan.length > 0 ? (
                     filteredProgressPlan.map((item, index) => (
                       <tr
                         key={index}
-                        className="hover:bg-slate-50/60 transition-colors"
+                        className="hover:bg-ift-background/60 transition-colors"
                       >
-                        <td className="px-4 py-3 text-slate-500 font-medium">
+                        <td className="px-4 py-3 text-ift-muted font-medium">
                           {index + 1}
                         </td>
-                        <td className="px-4 py-3 font-bold text-slate-800">
+                        <td className="px-4 py-3 font-bold text-ift-primary">
                           {item.hDeb?.slice(0, 5)} - {item.hFin?.slice(0, 5)}
                         </td>
                         <td className="px-4 py-3 text-slate-700">
@@ -348,7 +381,7 @@ const Dashboard = () => {
                         <td className="px-4 py-3 text-slate-700">
                           {item.prenomEns}
                         </td>
-                        <td className="px-4 py-3 font-semibold text-indigo-600">
+                        <td className="px-4 py-3 font-semibold text-ift-primary">
                           {item.nomSalle}
                         </td>
                       </tr>
@@ -357,7 +390,7 @@ const Dashboard = () => {
                     <tr>
                       <td
                         colSpan="5"
-                        className="text-center py-12 text-slate-400 italic"
+                        className="text-center py-12 text-ift-muted italic"
                       >
                         Aucun programme trouvé pour aujourd'hui.
                       </td>
@@ -370,40 +403,44 @@ const Dashboard = () => {
         </div>
 
         {/* Diversité de genre */}
-        <div className="bg-white shadow-xs border border-slate-100 rounded-2xl p-6 flex flex-col justify-between">
-          <h3 className="text-lg font-bold text-slate-900 mb-6">
+        <div className="bg-ift-white shadow-sm border border-ift-border rounded-2xl p-6 flex flex-col justify-between">
+          <h3 className="text-lg font-bold text-ift-primary mb-6">
             Diversité de genre
           </h3>
 
-          <div className="space-y-6 text-slate-700 my-auto">
+          <div className="space-y-6 text-ift-text my-auto">
+            {/* Homme */}
             <div className="space-y-2">
               <div className="flex justify-between text-sm font-semibold">
-                <span className="text-slate-600">Homme</span>
-                <span className="text-indigo-600">{manPercent} %</span>
+                <span className="text-ift-muted">Homme</span>
+                <span className="text-ift-primary">{manPercent} %</span>
               </div>
-              <div className="w-full bg-slate-100 rounded-full h-4 overflow-hidden">
+
+              <div className="w-full bg-ift-background rounded-full h-4 overflow-hidden">
                 <div
-                  className="bg-indigo-600 h-full rounded-full transition-all duration-500"
+                  className="bg-ift-primary h-full rounded-full transition-all duration-500"
                   style={{ width: `${manPercent}%` }}
                 />
               </div>
             </div>
 
+            {/* Femme */}
             <div className="space-y-2">
               <div className="flex justify-between text-sm font-semibold">
-                <span className="text-slate-600">Femme</span>
-                <span className="text-pink-500">{womenPercent} %</span>
+                <span className="text-ift-muted">Femme</span>
+                <span className="text-ift-secondary">{womenPercent} %</span>
               </div>
-              <div className="w-full bg-slate-100 rounded-full h-4 overflow-hidden">
+
+              <div className="w-full bg-ift-background rounded-full h-4 overflow-hidden">
                 <div
-                  className="bg-pink-500 h-full rounded-full transition-all duration-500"
+                  className="bg-ift-secondary h-full rounded-full transition-all duration-500"
                   style={{ width: `${womenPercent}%` }}
                 />
               </div>
             </div>
           </div>
 
-          <div className="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-400 text-center">
+          <div className="mt-6 pt-4 border-t border-ift-border text-xs text-ift-muted text-center">
             Basé sur l'ensemble des enseignants enregistrés
           </div>
         </div>
@@ -412,8 +449,8 @@ const Dashboard = () => {
       {/* Grille secondaire : Répartition des plannings & Suivi des enseignants */}
       <div className="grid gap-6 grid-cols-1 xl:grid-cols-3">
         {/* Répartition des plannings (Graphique / PieCard) */}
-        <div className="bg-white shadow-xs border border-slate-100 rounded-2xl p-6 flex flex-col">
-          <h3 className="text-lg font-bold text-slate-900 mb-4">
+        <div className="bg-ift-white shadow-sm border border-ift-border rounded-2xl p-6 flex flex-col">
+          <h3 className="text-lg font-bold text-ift-primary mb-4">
             Répartition des plannings
           </h3>
           <div className="flex-1 flex items-center justify-center min-h-[250px]">
@@ -432,17 +469,17 @@ const Dashboard = () => {
         </div>
 
         {/* Suivi des activités des enseignants */}
-        <div className="bg-white shadow-xs border border-slate-100 rounded-2xl p-6 xl:col-span-2 flex flex-col">
+        <div className="bg-ift-white shadow-sm border border-ift-border rounded-2xl p-6 xl:col-span-2 flex flex-col">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-bold text-slate-900">
+            <h3 className="text-lg font-bold text-ift-primary">
               Suivi des activités des enseignants
             </h3>
           </div>
 
-          <div className="border border-slate-100 rounded-xl overflow-hidden flex-1">
+          <div className="border border-ift-border rounded-xl overflow-hidden flex-1">
             <div className="max-h-[320px] overflow-y-auto">
               <table className="min-w-full text-left border-collapse">
-                <thead className="bg-slate-50 text-slate-400 font-semibold text-xs uppercase tracking-wider sticky top-0 border-b border-slate-100">
+                <thead className="bg-ift-background text-ift-muted font-semibold text-xs uppercase tracking-wider sticky top-0 border-b border-ift-border">
                   <tr>
                     <th className="px-4 py-3">Nom & Prénom</th>
                     <th className="px-4 py-3">Grade</th>

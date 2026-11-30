@@ -12,5 +12,7 @@ public class CalendrierAcademique
     public DateOnly dateFin{get;set;}
     public string typeCal{get;set;}
     public string descriptionCal{get;set;}
+    public bool IsDeleted { get; set; } = false;
+    public DateTime? DeletedAt { get; set; }
     
 }

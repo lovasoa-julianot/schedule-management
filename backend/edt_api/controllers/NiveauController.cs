@@ -47,4 +47,22 @@ public class NiveauController: ControllerBase
         var ok = await _service.deleteAsync(id);
         return ok ? NoContent() : NotFound();
     }
+
+    [HttpGet("deleted")]
+    public async Task<IActionResult> GetDeleted()
+        => Ok(await _service.getDeletedAsync());
+
+    [HttpPut("restore/{id}")]
+    public async Task<IActionResult> Restore(int id)
+    {
+        var ok = await _service.restoreAsync(id);
+        return ok ? NoContent() : NotFound();
+    }
+
+    [HttpDelete("permanent/{id}")]
+    public async Task<IActionResult> PermanentDelete(int id)
+    {
+        var ok = await _service.permanentDeleteAsync(id);
+        return ok ? NoContent() : NotFound();
+    }
 }

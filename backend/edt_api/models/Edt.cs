@@ -39,4 +39,6 @@ public class Edt
     
     public int anneeId {get; set;}
     public AnneeScolaire anneeScolaire{get; set;}
+    public bool IsDeleted { get; set; } = false;
+    public DateTime? DeletedAt { get; set; }
 }

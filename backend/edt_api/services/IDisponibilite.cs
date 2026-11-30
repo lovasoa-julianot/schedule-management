@@ -9,4 +9,7 @@ public interface IDisponibilite
     Task<DispoDto> CreateAsync(CreateDispoDto dto);
     Task<bool> UpdateAsync(string id, UpdateDispoDto dto);
     Task<bool> DeleteAsync(string id);
+    Task<bool> RestoreAsync(string id);
+    Task<bool> PermanentDeleteAsync(string id);
+    Task<IEnumerable<DispoDto>> GetDeletedAsync();
 }

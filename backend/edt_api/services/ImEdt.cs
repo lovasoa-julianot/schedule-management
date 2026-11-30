@@ -89,39 +89,75 @@ public class ImEdt : IEdt
     
     public async Task<bool> CheckConflitAsync(CreateEdtDto dto)
     {
+        bool verifierEnseignant = string.Equals(
+            dto.type,
+            "Hebdomadaire",
+            StringComparison.OrdinalIgnoreCase
+        );
+
         var conflit = await _db.Edts
             .Where(e => e.jour == dto.jour)
-            .Where(e => e.hDeb < dto.hFin && e.hFin > dto.hDeb) 
+            .Where(e => e.hDeb < dto.hFin && e.hFin > dto.hDeb)
             .Where(e =>
-                    e.enseignantId == dto.enseignantId || 
-                    e.salleId == dto.idSalle ||         
-                    (e.mentionId == dto.mentionId && e.niveauId == dto.niveauId)
+                e.salleId == dto.idSalle ||
+                (e.mentionId == dto.mentionId &&
+                e.niveauId == dto.niveauId) ||
+                (verifierEnseignant &&
+                e.enseignantId == dto.enseignantId)
             )
-            .FirstOrDefaultAsync();
+            .AnyAsync();
 
-        return conflit != null;
+        return conflit;
     }
 
     public async Task<string> GetConflictMessageAsync(CreateEdtDto dto)
     {
-        var existingEdt = await _db.Edts
-            // .Include(e => e.enseignant)
+        bool verifierEnseignant = string.Equals(
+            dto.type,
+            "Hebdomadaire",
+            StringComparison.OrdinalIgnoreCase
+        );
+
+        var coursDuMemeCreneau = _db.Edts
+            .Where(e => e.jour == dto.jour)
+            .Where(e => e.hDeb < dto.hFin && e.hFin > dto.hDeb);
+
+        // 1. Vérifier la disponibilité de l'enseignant uniquement
+        // pour les emplois du temps hebdomadaires.
+        if (verifierEnseignant)
+        {
+            bool enseignantOccupe = await coursDuMemeCreneau
+                .AnyAsync(e => e.enseignantId == dto.enseignantId);
+
+            if (enseignantOccupe)
+            {
+                return "L'enseignant est déjà occupé par un autre cours sur ce créneau.";
+            }
+        }
+
+        // 2. Vérifier la disponibilité de la salle pour tous les types.
+        var conflitSalle = await coursDuMemeCreneau
             .Include(e => e.salle)
-            .Where(e => e.jour == dto.jour && e.hDeb < dto.hFin && e.hFin > dto.hDeb)
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(e => e.salleId == dto.idSalle);
 
-        if (existingEdt == null) return null;
+        if (conflitSalle != null)
+        {
+            return $"La salle {conflitSalle.salle?.nomSalle} est déjà réservée.";
+        }
 
-        if (existingEdt.enseignantId == dto.enseignantId)
-            return $"L'enseignant est déjà occupé par un autre cours sur ce créneau.";
-    
-        if (existingEdt.salleId == dto.idSalle)
-            return $"La salle {existingEdt.salle?.nomSalle} est déjà réservée.";
+        // 3. Vérifier le chevauchement pour le même niveau et la même mention.
+        bool conflitNiveau = await coursDuMemeCreneau
+            .AnyAsync(e =>
+                e.mentionId == dto.mentionId &&
+                e.niveauId == dto.niveauId
+            );
 
-        if (existingEdt.mentionId == dto.mentionId && existingEdt.niveauId == dto.niveauId)
+        if (conflitNiveau)
+        {
             return $"Le niveau {dto.niveauId} ({dto.mentionId}) a déjà un autre cours prévu à cette heure.";
+        }
 
-        return "Un conflit d'horaire indéterminé a été détecté.";
+        return null;
     }
 
     public async Task<EdtDto> AddAsync(CreateEdtDto dto)
@@ -263,9 +299,37 @@ public class ImEdt : IEdt
     {
         var res =  await _db.Edts.FindAsync(id);
         if (res == null) return false;
+        res.IsDeleted = true;
+        res.DeletedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> RestoreAsync(string id)
+    {
+        var res = await _db.Edts.IgnoreQueryFilters().FirstOrDefaultAsync(e => e.numEd == id);
+        if (res == null) return false;
+        res.IsDeleted = false;
+        res.DeletedAt = null;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> PermanentDeleteAsync(string id)
+    {
+        var res = await _db.Edts.IgnoreQueryFilters().FirstOrDefaultAsync(e => e.numEd == id);
+        if (res == null) return false;
         _db.Edts.Remove(res);
         await _db.SaveChangesAsync();
         return true;
+    }
+
+    public async Task<IEnumerable<EdtDto>> GetDeletedAsync()
+    {
+        var res = await _db.Edts.IgnoreQueryFilters()
+            .Where(e => e.IsDeleted)
+            .ToListAsync();
+        return _mapper.Map<IEnumerable<EdtDto>>(res);
     }
 
 }

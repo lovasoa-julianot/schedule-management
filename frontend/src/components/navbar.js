@@ -8,6 +8,7 @@ import {
   MdBarChart,
   MdExpandMore,
   MdGroup,
+  MdOutlineHistory,
 } from "react-icons/md";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -71,19 +72,20 @@ const Navbar = ({ isOpen, onClose }) => {
 
       <aside
         id="separator-sidebar"
-        className={`fixed top-0 left-0 z-40 w-64 h-screen transition-transform duration-300 ease-in-out border-r border-slate-800 bg-[#0f172a] shadow-xl ${
-          isOpen ? "translate-x-0" : "-translate-x-full sm:translate-x-0"
-        }`}
+        className={`fixed top-0 left-0 z-40 w-64 h-screen
+            transition-transform duration-300 ease-in-out
+            border-r border-white/10 bg-ift-primary shadow-xl ${
+              isOpen ? "translate-x-0" : "-translate-x-full sm:translate-x-0"
+            }`}
         aria-label="Sidebar"
       >
-        <div className="h-full px-4 py-6 overflow-y-auto flex flex-col justify-between bg-[#0f172a]">
+        <div className="h-full px-4 py-6 overflow-y-auto flex flex-col justify-between bg-ift-primary">
           <nav className="space-y-6">
             {/* Logo / En-tête de la Sidebar */}
-            <div className="px-3 pt-2 pb-4 border-b border-slate-800 flex items-center justify-between">
-              <span className="text-xl font-extrabold tracking-tight text-white">
-                Sched<span className="text-blue-500">Connect</span>
+            <div className="px-3 pt-2 pb-4 border-b border-ift-secondary flex items-center justify-center">
+              <span className="text-3xl font-extrabold tracking-tight text-ift-white">
+                Sched<span className="text-ift-secondary">Connect</span>
               </span>
-              <div className="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse"></div>
             </div>
 
             {/* Section Accueil */}
@@ -95,14 +97,15 @@ const Navbar = ({ isOpen, onClose }) => {
                 <li>
                   <Link
                     onClick={() => menuClick("Dashboard", "/dashboard")}
-                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all ${
-                      active === "Dashboard"
-                        ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                        : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
-                    }`}
+                      className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl
+                        font-semibold text-sm transition-all ${
+                          active === "Dashboard"
+                            ? "bg-ift-secondary text-ift-white shadow-md shadow-amber-500/20"
+                            : "text-white/70 hover:bg-white/10 hover:text-white"
+                        }`}
                   >
                     <MdAnalytics
-                      className={`w-5 h-5 ${active === "Dashboard" ? "text-white" : "text-slate-400"}`}
+                      className={`w-5 h-5 ${active === "Dashboard" ? "text-ift-white" : "text-white/70"}`}
                     />
                     Dashboard
                   </Link>
@@ -121,12 +124,12 @@ const Navbar = ({ isOpen, onClose }) => {
                     onClick={() => menuClick("Enseignant", "/enseignant")}
                     className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all ${
                       active === "Enseignant"
-                        ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                        : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
+                        ? "bg-ift-secondary text-ift-white shadow-md shadow-amber-500/20"
+                        : "text-white/70 hover:bg-white/10 hover:text-white"
                     }`}
                   >
                     <MdGroup
-                      className={`w-5 h-5 ${active === "Enseignant" ? "text-white" : "text-slate-400"}`}
+                      className={`w-5 h-5 ${active === "Enseignant" ? "text-ift-white" : "text-white/70"}`}
                     />
                     Enseignants
                   </Link>
@@ -136,12 +139,12 @@ const Navbar = ({ isOpen, onClose }) => {
                     onClick={() => menuClick("Matiere", "/matiere")}
                     className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all ${
                       active === "Matiere"
-                        ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                        : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
+                        ? "bg-ift-secondary text-ift-white shadow-md shadow-amber-500/20"
+                        : "text-white/70 hover:bg-white/10 hover:text-white"
                     }`}
                   >
                     <MdMenuBook
-                      className={`w-5 h-5 ${active === "Matiere" ? "text-white" : "text-slate-400"}`}
+                      className={`w-5 h-5 ${active === "Matiere" ? "text-ift-white" : "text-white/70"}`}
                     />
                     Matières
                   </Link>
@@ -151,12 +154,12 @@ const Navbar = ({ isOpen, onClose }) => {
                     onClick={() => menuClick("Salle", "/salle")}
                     className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all ${
                       active === "Salle"
-                        ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                        : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
+                        ? "bg-ift-secondary text-ift-white shadow-md shadow-amber-500/20"
+                        : "text-white/70 hover:bg-white/10 hover:text-white"
                     }`}
                   >
                     <MdMeetingRoom
-                      className={`w-5 h-5 ${active === "Salle" ? "text-white" : "text-slate-400"}`}
+                      className={`w-5 h-5 ${active === "Salle" ? "text-ift-white" : "text-white/70"}`}
                     />
                     Salles
                   </Link>
@@ -166,14 +169,14 @@ const Navbar = ({ isOpen, onClose }) => {
                     onClick={() => menuClick("Planning", "/planning")}
                     className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all ${
                       active === "Planning"
-                        ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                        : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
+                        ? "bg-ift-secondary text-ift-white shadow-md shadow-amber-500/20"
+                        : "text-white/70 hover:bg-white/10 hover:text-white"
                     }`}
                   >
                     <FiCalendar
-                      className={`w-5 h-5 ${active === "Planning" ? "text-white" : "text-slate-400"}`}
+                      className={`w-5 h-5 ${active === "Planning" ? "text-ift-white" : "text-white/70"}`}
                     />
-                    Calendrier
+                    Emploi du temps
                   </Link>
                 </li>
 
@@ -184,7 +187,7 @@ const Navbar = ({ isOpen, onClose }) => {
                     className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold text-sm text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 transition-all cursor-pointer"
                   >
                     <div className="flex items-center gap-3">
-                      <MdBarChart className="w-5 h-5 text-slate-400" />
+                      <MdBarChart className="w-5 h-5 text-white/70" />
                       <span>Statistiques</span>
                     </div>
                     <MdExpandMore
@@ -206,7 +209,7 @@ const Navbar = ({ isOpen, onClose }) => {
                           }
                           className={`block py-1.5 px-2 rounded-lg font-medium transition-colors ${
                             active === "Disponibilite"
-                              ? "text-blue-400 font-bold"
+                              ? "text-ift-primary font-bold"
                               : "text-slate-400 hover:text-slate-200"
                           }`}
                         >
@@ -223,7 +226,7 @@ const Navbar = ({ isOpen, onClose }) => {
                           }
                           className={`block py-1.5 px-2 rounded-lg font-medium transition-colors ${
                             active === "Heures"
-                              ? "text-blue-400 font-bold"
+                              ? "text-ift-primary font-bold"
                               : "text-slate-400 hover:text-slate-200"
                           }`}
                         >
@@ -240,12 +243,12 @@ const Navbar = ({ isOpen, onClose }) => {
                       onClick={() => menuClick("Profile", "/profile")}
                       className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all ${
                         active === "Profile"
-                          ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                          : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
+                          ? "bg-ift-secondary text-ift-primary shadow-md shadow-amber-500/20"
+                          : "text-white/70 hover:bg-white/10 hover:text-white"
                       }`}
                     >
                       <FiUser
-                        className={`w-5 h-5 ${active === "Profile" ? "text-white" : "text-slate-400"}`}
+                        className={`w-5 h-5 ${active === "Profile" ? "text-white" : "text-white/70"}`}
                       />
                       Profil
                     </Link>
@@ -266,16 +269,52 @@ const Navbar = ({ isOpen, onClose }) => {
                       onClick={() => menuClick("users", "/users")}
                       className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all ${
                         active === "users"
-                          ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                          : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
+                          ? "bg-ift-secondary text-ift-primary shadow-md shadow-amber-500/20"
+                          : "text-white/70 hover:bg-white/10 hover:text-white"
                       }`}
                     >
                       <MdPerson
-                        className={`w-5 h-5 ${active === "users" ? "text-white" : "text-slate-400"}`}
+                        className={`w-5 h-5 ${active === "users" ? "text-white" : "text-white/70"}`}
                       />
                       Utilisateurs
                     </Link>
                   </li>
+
+                  {can(role, "audit") && (
+                    <li>
+                      <Link
+                        onClick={() => menuClick("audit", "/audit")}
+                        className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all ${
+                          active === "audit"
+                            ? "bg-ift-secondary text-ift-primary shadow-md shadow-amber-500/20"
+                            : "text-white/70 hover:bg-white/10 hover:text-white"
+                        }`}
+                      >
+                        <MdOutlineHistory
+                          className={`w-5 h-5 ${active === "audit" ? "text-white" : "text-white/70"}`}
+                        />
+                        Audit
+                      </Link>
+                    </li>
+                  )}
+
+                  {can(role, "corbeille") && (
+                    <li>
+                      <Link
+                        onClick={() => menuClick("corbeille", "/corbeille")}
+                        className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all ${
+                          active === "corbeille"
+                            ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
+                            : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
+                        }`}
+                      >
+                        <MdOutlineHistory
+                          className={`w-5 h-5 ${active === "corbeille" ? "text-ift-primary" : "text-white/70"}`}
+                        />
+                        Corbeille
+                      </Link>
+                    </li>
+                  )}
 
                   <li>
                     <button

@@ -1,5 +1,4 @@
 import { Link, useNavigate } from "react-router-dom";
-import Logo from "../../assets/calendar.png";
 import Office from "../../assets/espace-de-travail.png";
 import { useEffect, useState } from "react";
 import { XCircle, Mail, Lock } from "lucide-react";
@@ -23,9 +22,9 @@ const Login = ({ setIsAuthentificated }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
 
     try {
-      setLoading(true);
       const rep = await api.post("/user/login", user);
       if (rep.data) {
         setTimeout(() => {
@@ -33,50 +32,61 @@ const Login = ({ setIsAuthentificated }) => {
           navigate("/dashboard");
           setLoading(false);
         }, 1500);
+      } else {
+        setLoading(false);
       }
     } catch (err) {
+      setLoading(false);
       if (err.response) {
         setError(err.response.data);
-        setShowAlert(true);
       } else {
         setError(err.message);
-        setShowAlert(true);
       }
-    } finally {
-      setLoading(false);
+      setShowAlert(true);
     }
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setUser({ ...user, [name]: value });
+    setUser((prev) => ({ ...prev, [name]: value }));
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-slate-900 px-4">
+    <div
+      style={{ backgroundColor: "#f5f7fc" }}
+      className="flex items-center justify-center min-h-screen px-4 py-8 font-sans"
+    >
       {/* Modal d'erreur */}
       {showAlert && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-2xl p-8 w-[90%] max-w-sm text-center border border-slate-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#19256c]/40 backdrop-blur-xs px-4">
+          <div
+            style={{ backgroundColor: "#ffffff", borderColor: "#e2e8f0" }}
+            className="rounded-2xl shadow-2xl p-7 w-full max-w-sm text-center border"
+          >
             <div className="flex justify-center mb-4">
-              <div className="bg-rose-50 p-3 rounded-2xl">
-                <XCircle className="text-rose-600 w-8 h-8" />
+              <div className="bg-rose-50 border border-rose-100 p-3 rounded-2xl">
+                <XCircle className="text-rose-600 w-7 h-7" />
               </div>
             </div>
 
-            <h2 className="text-lg font-bold text-slate-900 tracking-tight mb-1">
+            <h2
+              style={{ color: "#19256c" }}
+              className="text-lg font-bold tracking-tight mb-1"
+            >
               Erreur de connexion
             </h2>
 
-            <p className="text-sm text-slate-500 mb-6">
+            <p style={{ color: "#64748b" }} className="text-sm mb-6">
               {typeof error === "string"
                 ? error
                 : "Identifiants incorrects ou erreur serveur."}
             </p>
 
             <button
+              type="button"
               onClick={() => setShowAlert(false)}
-              className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl shadow-md shadow-blue-600/30 transition cursor-pointer"
+              style={{ backgroundColor: "#19256c", color: "#ffffff" }}
+              className="w-full py-2.5 hover:opacity-95 font-semibold text-sm rounded-xl shadow-sm transition-all cursor-pointer"
             >
               Compris
             </button>
@@ -84,31 +94,44 @@ const Login = ({ setIsAuthentificated }) => {
         </div>
       )}
 
-      {/* Conteneur principal de la carte de connexion */}
-      <div className="flex w-full max-w-4xl bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-100">
-        <div className="flex w-full md:w-1/2 items-center justify-center p-8 sm:p-12">
+      {/* Conteneur principal */}
+      <div
+        style={{ backgroundColor: "#ffffff", borderColor: "#e2e8f0" }}
+        className="flex w-full max-w-4xl rounded-3xl overflow-hidden shadow-xl border"
+      >
+        {/* Colonne formulaire */}
+        <div className="flex w-full md:w-1/2 items-center justify-center p-8 sm:p-11">
           <div className="w-full max-w-md">
-            <div className="flex flex-col items-center mb-8">
+            <div className="flex flex-col items-center mb-8 text-center">
               <img
-                src={Logo}
+                src="/logo.png"
                 alt="SchedConnect"
                 className="w-20 h-20 mb-3 object-contain"
               />
-              <span className="text-slate-900 font-extrabold text-2xl tracking-tight">
-                Sched<span className="text-blue-600">Connect</span>
+              <span
+                style={{ color: "#19256c" }}
+                className="font-extrabold text-3xl tracking-tight"
+              >
+                Sched<span style={{ color: "#dea400" }}>Connect</span>
               </span>
-              <p className="text-xs text-slate-400 mt-1">
+              <p style={{ color: "#64748b" }} className="text-sm mt-1.5">
                 Connectez-vous pour accéder à votre espace
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block mb-1.5 text-xs font-bold text-slate-700 uppercase tracking-wider">
+                <label
+                  style={{ color: "#19256c" }}
+                  className="block mb-1.5 text-xs font-bold uppercase tracking-wider"
+                >
                   Email
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none text-slate-400">
+                  <div
+                    style={{ color: "#64748b" }}
+                    className="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none"
+                  >
                     <Mail className="w-4 h-4" />
                   </div>
                   <input
@@ -117,18 +140,29 @@ const Login = ({ setIsAuthentificated }) => {
                     value={user.email}
                     onChange={handleChange}
                     required
-                    className="bg-slate-50/50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 block w-full ps-10 p-3 transition-all"
+                    style={{
+                      backgroundColor: "#f5f7fc",
+                      borderColor: "#e2e8f0",
+                      color: "#19256c",
+                    }}
+                    className="border text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-[#19256c]/15 focus:border-[#19256c] focus:bg-white block w-full ps-10 p-3 transition-all"
                     placeholder="exemple@gmail.com"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block mb-1.5 text-xs font-bold text-slate-700 uppercase tracking-wider">
+                <label
+                  style={{ color: "#19256c" }}
+                  className="block mb-1.5 text-xs font-bold uppercase tracking-wider"
+                >
                   Mot de passe
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none text-slate-400">
+                  <div
+                    style={{ color: "#64748b" }}
+                    className="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none"
+                  >
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
@@ -138,38 +172,46 @@ const Login = ({ setIsAuthentificated }) => {
                     onChange={handleChange}
                     required
                     placeholder="••••••••"
-                    className="bg-slate-50/50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 block w-full ps-10 p-3 transition-all"
+                    style={{
+                      backgroundColor: "#f5f7fc",
+                      borderColor: "#e2e8f0",
+                      color: "#19256c",
+                    }}
+                    className="border text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-[#19256c]/15 focus:border-[#19256c] focus:bg-white block w-full ps-10 p-3 transition-all"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-xs pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
                 <Link
                   to="/forgotPassword"
-                  className="text-blue-600 font-semibold hover:underline"
+                  style={{ color: "#19256c" }}
+                  className="font-semibold hover:underline"
                 >
                   Mot de passe oublié ?
                 </Link>
-                {/* À la place du lien "Créer un compte" dans Login.jsx */}
-                <p className="text-center text-xs text-slate-500 mt-4">
+
+                <span style={{ color: "#64748b" }}>
                   Premier accès ?{" "}
                   <Link
                     to="/forgotPassword?type=first-login"
-                    className="text-blue-600 font-semibold hover:underline"
+                    style={{ color: "#dea400" }}
+                    className="font-bold hover:underline"
                   >
                     Activer mon compte
                   </Link>
-                </p>
+                </span>
               </div>
 
               <button
                 disabled={loading}
                 type="submit"
-                className="w-full mt-2 text-white font-semibold bg-blue-600 hover:bg-blue-700 rounded-xl text-sm py-3 text-center shadow-lg shadow-blue-600/30 transition-all cursor-pointer disabled:opacity-50"
+                style={{ backgroundColor: "#19256c", color: "#ffffff" }}
+                className="w-full mt-3 font-semibold hover:opacity-95 rounded-xl text-sm py-3 text-center shadow-md shadow-[#19256c]/20 transition-all active:scale-[0.99] cursor-pointer disabled:opacity-60"
               >
                 {loading ? (
                   <div className="flex items-center justify-center gap-2">
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     <span>Connexion...</span>
                   </div>
                 ) : (
@@ -180,21 +222,36 @@ const Login = ({ setIsAuthentificated }) => {
           </div>
         </div>
 
-        {/* Panneau illustratif droit (Masqué sur mobile) */}
-        <div className="hidden md:flex w-1/2 bg-gradient-to-br from-slate-900 to-[#0f172a] relative justify-center items-center p-12">
-          <div className="absolute inset-0 bg-blue-600/10 backdrop-blur-3xl"></div>
+        {/* Panneau illustratif droit */}
+        <div
+          style={{ backgroundColor: "#19256c" }}
+          className="hidden md:flex w-1/2 relative justify-center items-center p-12 overflow-hidden"
+        >
+          <div
+            style={{ backgroundColor: "#dea400" }}
+            className="w-72 h-72 rounded-full opacity-10 blur-3xl absolute -top-16 -right-16 pointer-events-none"
+          />
           <div className="relative z-10 flex flex-col items-center text-center">
             <img
               src={Office}
               alt="Workspace"
-              className="w-64 h-64 object-contain drop-shadow-2xl mb-6"
+              className="w-60 h-60 object-contain drop-shadow-xl mb-6"
             />
-            <h3 className="text-white font-bold text-lg">
+            <span
+              style={{
+                backgroundColor: "rgba(222, 164, 0, 0.16)",
+                color: "#dea400",
+              }}
+              className="text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-3"
+            >
+              Espace établissement
+            </span>
+            <h3 style={{ color: "#ffffff" }} className="font-bold text-lg">
               Gérez vos plannings avec aisance
             </h3>
-            <p className="text-slate-400 text-xs mt-2 max-w-xs">
-              Optimisez l'organisation de vos cours, salles et enseignants en
-              toute simplicité.
+            <p className="text-indigo-100/80 text-xs mt-2 max-w-xs leading-relaxed">
+              Optimisez l&apos;organisation de vos cours, salles et enseignants
+              en toute simplicité.
             </p>
           </div>
         </div>

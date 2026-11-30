@@ -4,7 +4,12 @@ import { Link, useLocation } from "react-router-dom";
 import api from "../../hooks/api";
 import Logo from "../../assets/calendar.png";
 import Office from "../../assets/espace-de-travail.png";
-import { Mail, Lock, ArrowLeft } from "lucide-react";
+import { Mail, Lock, ArrowLeft, Info } from "lucide-react";
+
+const swalTheme = {
+  backdrop: "rgba(25, 37, 108, 0.35)",
+  confirmButtonColor: "#19256c",
+};
 
 export default function ForgotPassword() {
   const [form, setForm] = useState({
@@ -21,11 +26,15 @@ export default function ForgotPassword() {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const type = params.get("type");
-    setIsFirstLogin(type === "first-login");
+    const firstLogin = type === "first-login";
+    setIsFirstLogin(firstLogin);
+    document.title = firstLogin
+      ? "Activation de compte - SchedConnect"
+      : "Réinitialisation - SchedConnect";
   }, [location]);
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleVerifyEmail = async (e) => {
@@ -33,10 +42,10 @@ export default function ForgotPassword() {
 
     if (!form.email) {
       Swal.fire({
+        ...swalTheme,
         icon: "error",
         title: "Erreur",
         text: "Veuillez saisir votre email !",
-        backdrop: "rgba(0,0,0,0.4)",
       });
       return;
     }
@@ -44,17 +53,17 @@ export default function ForgotPassword() {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(form.email)) {
       Swal.fire({
+        ...swalTheme,
         icon: "error",
         title: "Erreur",
         text: "Veuillez saisir un email valide !",
-        backdrop: "rgba(0,0,0,0.4)",
       });
       return;
     }
 
     setLoading(true);
     try {
-      const response = await api.post("/auth/verify", {
+      const response = await api.post("/auth/verify-email", {
         email: form.email,
       });
 
@@ -62,27 +71,27 @@ export default function ForgotPassword() {
         setEmailVerified(true);
         if (isFirstLogin) {
           Swal.fire({
+            ...swalTheme,
             icon: "success",
             title: "Email vérifié",
             text: "Bienvenue ! Veuillez créer votre mot de passe pour activer votre compte.",
-            backdrop: "rgba(0,0,0,0.4)",
           });
         } else {
           Swal.fire({
+            ...swalTheme,
             icon: "success",
             title: "Email vérifié",
-            text: `Ravis de vous voir ${response.data.user.name || ""}, vous pouvez maintenant réinitialiser votre mot de passe.`,
-            backdrop: "rgba(0,0,0,0.4)",
+            text: `Ravis de vous voir ${response.data.user?.name || ""}, vous pouvez maintenant réinitialiser votre mot de passe.`,
           });
         }
       } else {
         Swal.fire({
+          ...swalTheme,
           icon: "error",
           title: "Email non trouvé",
           text:
             response.data.message ||
             "Cet email n'existe pas dans notre système.",
-          backdrop: "rgba(0,0,0,0.4)",
         });
       }
     } catch (error) {
@@ -94,10 +103,10 @@ export default function ForgotPassword() {
       }
 
       Swal.fire({
+        ...swalTheme,
         icon: "error",
         title: "Erreur",
         text: errorMessage,
-        backdrop: "rgba(0,0,0,0.4)",
       });
     } finally {
       setLoading(false);
@@ -109,20 +118,20 @@ export default function ForgotPassword() {
 
     if (!form.password || form.password.length < 6) {
       Swal.fire({
+        ...swalTheme,
         icon: "error",
         title: "Erreur",
         text: "Le mot de passe doit contenir au moins 6 caractères !",
-        backdrop: "rgba(0,0,0,0.4)",
       });
       return;
     }
 
     if (form.password !== form.confirmPassword) {
       Swal.fire({
+        ...swalTheme,
         icon: "error",
         title: "Erreur",
         text: "Les mots de passe ne correspondent pas !",
-        backdrop: "rgba(0,0,0,0.4)",
       });
       return;
     }
@@ -138,29 +147,29 @@ export default function ForgotPassword() {
       if (response.data.success) {
         if (isFirstLogin) {
           Swal.fire({
+            ...swalTheme,
             icon: "success",
             title: "Compte activé !",
             text: "Votre compte a été activé avec succès. Vous pouvez maintenant vous connecter.",
-            backdrop: "rgba(0,0,0,0.4)",
           }).then(() => {
             window.location.href = "/login";
           });
         } else {
           Swal.fire({
+            ...swalTheme,
             icon: "success",
             title: "Succès",
             text: "Votre mot de passe a été réinitialisé avec succès !",
-            backdrop: "rgba(0,0,0,0.4)",
           }).then(() => {
             window.location.href = "/login";
           });
         }
       } else {
         Swal.fire({
+          ...swalTheme,
           icon: "error",
           title: "Erreur",
           text: response.data.message || "Erreur lors de la réinitialisation",
-          backdrop: "rgba(0,0,0,0.4)",
         });
       }
     } catch (error) {
@@ -173,34 +182,48 @@ export default function ForgotPassword() {
       }
 
       Swal.fire({
+        ...swalTheme,
         icon: "error",
         title: "Erreur",
         text: errorMessage,
-        backdrop: "rgba(0,0,0,0.4)",
       });
     } finally {
       setLoading(false);
     }
   };
 
-  const pageTitle = isFirstLogin ? "Activation de compte" : "Réinitialisation";
+  const pageTitle = isFirstLogin
+    ? "Activation de compte"
+    : "Réinitialisation du mot de passe";
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-slate-900 px-4">
-      <div className="flex w-full max-w-4xl bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-100">
+    <div
+      style={{ backgroundColor: "#f5f7fc" }}
+      className="flex items-center justify-center min-h-screen px-4 py-8 font-sans"
+    >
+      <div
+        style={{ backgroundColor: "#ffffff", borderColor: "#e2e8f0" }}
+        className="flex w-full max-w-4xl rounded-3xl overflow-hidden shadow-xl border"
+      >
         {/* Formulaire GAUCHE */}
-        <div className="flex w-full md:w-1/2 items-center justify-center p-8 sm:p-12">
+        <div className="flex w-full md:w-1/2 items-center justify-center p-8 sm:p-11">
           <div className="w-full max-w-md">
-            <div className="flex flex-col items-center mb-6">
+            <div className="flex flex-col items-center mb-6 text-center">
               <img
-                src={Logo}
+                src={"/logo.png"}
                 alt="SchedConnect"
-                className="w-16 h-16 mb-2 object-contain"
+                className="w-20 h-20 mb-3 object-contain"
               />
-              <span className="text-slate-900 font-extrabold text-2xl tracking-tight">
-                Sched<span className="text-blue-600">Connect</span>
+              <span
+                style={{ color: "#19256c" }}
+                className="font-extrabold text-3xl tracking-tight"
+              >
+                Sched<span style={{ color: "#dea400" }}>Connect</span>
               </span>
-              <h2 className="text-sm font-semibold text-slate-500 mt-2">
+              <h2
+                style={{ color: "#64748b" }}
+                className="text-sm mt-1.5"
+              >
                 {pageTitle}
               </h2>
             </div>
@@ -208,11 +231,17 @@ export default function ForgotPassword() {
             {!emailVerified ? (
               <form onSubmit={handleVerifyEmail} className="space-y-4">
                 <div>
-                  <label className="block mb-1.5 text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  <label
+                    style={{ color: "#19256c" }}
+                    className="block mb-1.5 text-xs font-bold uppercase tracking-wider"
+                  >
                     Adresse Email
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none text-slate-400">
+                    <div
+                      style={{ color: "#64748b" }}
+                      className="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none"
+                    >
                       <Mail className="w-4 h-4" />
                     </div>
                     <input
@@ -221,25 +250,46 @@ export default function ForgotPassword() {
                       value={form.email}
                       onChange={handleChange}
                       required
-                      className="bg-slate-50/50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 block w-full ps-10 p-3 transition-all"
+                      style={{
+                        backgroundColor: "#f5f7fc",
+                        borderColor: "#e2e8f0",
+                        color: "#19256c",
+                      }}
+                      className="border text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-[#19256c]/15 focus:border-[#19256c] focus:bg-white block w-full ps-10 p-3 transition-all"
                       placeholder="exemple@gmail.com"
                     />
                   </div>
                 </div>
 
-                <div className="p-3.5 bg-blue-50/60 border border-blue-100 rounded-2xl">
-                  <p className="text-xs text-blue-700 leading-relaxed">
-                    <span className="font-bold">Information : </span>
+                <div
+                  style={{
+                    backgroundColor: "#f5f7fc",
+                    borderColor: "#e2e8f0",
+                  }}
+                  className="p-3.5 border rounded-2xl flex items-start gap-2.5"
+                >
+                  <Info
+                    style={{ color: "#dea400" }}
+                    className="w-4 h-4 shrink-0 mt-0.5"
+                  />
+                  <p
+                    style={{ color: "#64748b" }}
+                    className="text-xs leading-relaxed"
+                  >
+                    <span style={{ color: "#19256c" }} className="font-bold">
+                      Information :{" "}
+                    </span>
                     {isFirstLogin
                       ? "Saisissez l'email fourni par votre administrateur pour activer votre accès."
-                      : "Saisissez votre email enregistré pour recevoir les instructions de réinitialisation."}
+                      : "Saisissez votre email enregistré pour vérifier votre compte et définir un nouveau mot de passe."}
                   </p>
                 </div>
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full text-white font-semibold bg-blue-600 hover:bg-blue-700 rounded-xl text-sm py-3 text-center shadow-lg shadow-blue-600/30 transition cursor-pointer disabled:opacity-50"
+                  style={{ backgroundColor: "#19256c", color: "#ffffff" }}
+                  className="w-full font-semibold hover:opacity-95 rounded-xl text-sm py-3 text-center shadow-md shadow-[#19256c]/20 transition-all active:scale-[0.99] cursor-pointer disabled:opacity-60"
                 >
                   {loading
                     ? "Vérification..."
@@ -251,11 +301,17 @@ export default function ForgotPassword() {
             ) : (
               <form onSubmit={handleResetPassword} className="space-y-4">
                 <div>
-                  <label className="block mb-1.5 text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  <label
+                    style={{ color: "#19256c" }}
+                    className="block mb-1.5 text-xs font-bold uppercase tracking-wider"
+                  >
                     Adresse Email
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none text-slate-400">
+                    <div
+                      style={{ color: "#64748b" }}
+                      className="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none"
+                    >
                       <Mail className="w-4 h-4" />
                     </div>
                     <input
@@ -263,19 +319,30 @@ export default function ForgotPassword() {
                       name="email"
                       value={form.email}
                       disabled
-                      className="bg-slate-100 border border-slate-200 text-slate-500 text-sm rounded-xl block w-full ps-10 p-3 cursor-not-allowed"
+                      style={{
+                        backgroundColor: "#f5f7fc",
+                        borderColor: "#e2e8f0",
+                        color: "#64748b",
+                      }}
+                      className="border text-sm rounded-xl block w-full ps-10 p-3 cursor-not-allowed"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block mb-1.5 text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  <label
+                    style={{ color: "#19256c" }}
+                    className="block mb-1.5 text-xs font-bold uppercase tracking-wider"
+                  >
                     {isFirstLogin
                       ? "Créer un mot de passe"
                       : "Nouveau mot de passe"}
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none text-slate-400">
+                    <div
+                      style={{ color: "#64748b" }}
+                      className="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none"
+                    >
                       <Lock className="w-4 h-4" />
                     </div>
                     <input
@@ -286,20 +353,31 @@ export default function ForgotPassword() {
                       disabled={loading}
                       required
                       placeholder="••••••••"
-                      className="bg-slate-50/50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 block w-full ps-10 p-3 transition-all"
+                      style={{
+                        backgroundColor: "#f5f7fc",
+                        borderColor: "#e2e8f0",
+                        color: "#19256c",
+                      }}
+                      className="border text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-[#19256c]/15 focus:border-[#19256c] focus:bg-white block w-full ps-10 p-3 transition-all"
                     />
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p style={{ color: "#64748b" }} className="text-[11px] mt-1">
                     Minimum 6 caractères
                   </p>
                 </div>
 
                 <div>
-                  <label className="block mb-1.5 text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  <label
+                    style={{ color: "#19256c" }}
+                    className="block mb-1.5 text-xs font-bold uppercase tracking-wider"
+                  >
                     Confirmer le mot de passe
                   </label>
                   <div className="relative">
-                    <div className="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none text-slate-400">
+                    <div
+                      style={{ color: "#64748b" }}
+                      className="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none"
+                    >
                       <Lock className="w-4 h-4" />
                     </div>
                     <input
@@ -310,7 +388,12 @@ export default function ForgotPassword() {
                       disabled={loading}
                       required
                       placeholder="••••••••"
-                      className="bg-slate-50/50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 block w-full ps-10 p-3 transition-all"
+                      style={{
+                        backgroundColor: "#f5f7fc",
+                        borderColor: "#e2e8f0",
+                        color: "#19256c",
+                      }}
+                      className="border text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-[#19256c]/15 focus:border-[#19256c] focus:bg-white block w-full ps-10 p-3 transition-all"
                     />
                   </div>
                 </div>
@@ -318,7 +401,8 @@ export default function ForgotPassword() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full text-white font-semibold bg-blue-600 hover:bg-blue-700 rounded-xl text-sm py-3 text-center shadow-lg shadow-blue-600/30 transition cursor-pointer disabled:opacity-50"
+                  style={{ backgroundColor: "#19256c", color: "#ffffff" }}
+                  className="w-full font-semibold hover:opacity-95 rounded-xl text-sm py-3 text-center shadow-md shadow-[#19256c]/20 transition-all active:scale-[0.99] cursor-pointer disabled:opacity-60"
                 >
                   {loading
                     ? "Traitement..."
@@ -334,7 +418,12 @@ export default function ForgotPassword() {
                     setForm({ email: "", password: "", confirmPassword: "" });
                   }}
                   disabled={loading}
-                  className="w-full py-2.5 border border-slate-200 text-slate-600 font-semibold text-sm rounded-xl hover:bg-slate-50 transition cursor-pointer flex items-center justify-center gap-2"
+                  style={{
+                    backgroundColor: "#ffffff",
+                    borderColor: "#e2e8f0",
+                    color: "#19256c",
+                  }}
+                  className="w-full py-2.5 border font-semibold text-sm rounded-xl hover:bg-[#f5f7fc] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   Retour
@@ -342,11 +431,15 @@ export default function ForgotPassword() {
               </form>
             )}
 
-            <p className="mt-6 text-center text-xs text-slate-500">
+            <p
+              style={{ color: "#64748b" }}
+              className="mt-6 text-center text-xs"
+            >
               {isFirstLogin ? "Déjà un compte ? " : "Retour à la "}
               <Link
                 to="/login"
-                className="text-blue-600 font-semibold hover:underline"
+                style={{ color: "#dea400" }}
+                className="font-bold hover:underline"
               >
                 {isFirstLogin ? "Se connecter" : "Page de connexion"}
               </Link>
@@ -355,20 +448,35 @@ export default function ForgotPassword() {
         </div>
 
         {/* Visuel DROITE */}
-        <div className="hidden md:flex w-1/2 bg-gradient-to-br from-slate-900 to-[#0f172a] relative justify-center items-center p-12">
-          <div className="absolute inset-0 bg-blue-600/10 backdrop-blur-3xl"></div>
+        <div
+          style={{ backgroundColor: "#19256c" }}
+          className="hidden md:flex w-1/2 relative justify-center items-center p-12 overflow-hidden"
+        >
+          <div
+            style={{ backgroundColor: "#dea400" }}
+            className="w-72 h-72 rounded-full opacity-10 blur-3xl absolute -top-16 -right-16 pointer-events-none"
+          />
           <div className="relative z-10 flex flex-col items-center text-center">
             <img
               src={Office}
               alt="Workspace"
-              className="w-64 h-64 object-contain drop-shadow-2xl mb-6"
+              className="w-60 h-60 object-contain drop-shadow-xl mb-6"
             />
-            <h3 className="text-white font-bold text-lg">
+            <span
+              style={{
+                backgroundColor: "rgba(222, 164, 0, 0.16)",
+                color: "#dea400",
+              }}
+              className="text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-3"
+            >
+              Sécurité et accès
+            </span>
+            <h3 style={{ color: "#ffffff" }} className="font-bold text-lg">
               Sécurité et Accès Simplifiés
             </h3>
-            <p className="text-slate-400 text-xs mt-2 max-w-xs">
-              Gérez l'activation de vos accès administratifs et récupérez votre
-              compte en toute sécurité.
+            <p className="text-indigo-100/80 text-xs mt-2 max-w-xs leading-relaxed">
+              Gérez l&apos;activation de vos accès administratifs et récupérez
+              votre compte en toute sécurité.
             </p>
           </div>
         </div>

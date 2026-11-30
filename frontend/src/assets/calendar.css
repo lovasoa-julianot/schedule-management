@@ -1,3 +1,30 @@
-.rbc-time-slot {
-  min-height: 50px;
+/* Grille du planning */
+.timetable-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(160px, 1fr));
+  width: 100%;
+}
+
+/* Cartes de cours */
+.course-card {
+  border-radius: 10px;
+  transition: all 0.2s ease;
+}
+
+.course-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+/* Défilement horizontal */
+.timetable-container {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .timetable-grid {
+    min-width: 1100px;
+  }
 }

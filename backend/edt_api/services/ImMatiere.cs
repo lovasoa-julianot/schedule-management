@@ -186,8 +186,36 @@ public class ImMatiere : IMatiere
         var res =  await _db.Matieres.FindAsync(id);
         if (res == null)
             return false;
+        res.IsDeleted = true;
+        res.DeletedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> RestoreAsync(string id)
+    {
+        var res = await _db.Matieres.IgnoreQueryFilters().FirstOrDefaultAsync(m => m.codeMat == id);
+        if (res == null) return false;
+        res.IsDeleted = false;
+        res.DeletedAt = null;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> PermanentDeleteAsync(string id)
+    {
+        var res = await _db.Matieres.IgnoreQueryFilters().FirstOrDefaultAsync(m => m.codeMat == id);
+        if (res == null) return false;
         _db.Matieres.Remove(res);
         await _db.SaveChangesAsync();
         return true;
+    }
+
+    public async Task<IEnumerable<MatiereDto>> GetDeletedAsync()
+    {
+        var res = await _db.Matieres.IgnoreQueryFilters()
+            .Where(m => m.IsDeleted)
+            .ToListAsync();
+        return _mapper.Map<IEnumerable<MatiereDto>>(res);
     }
 }

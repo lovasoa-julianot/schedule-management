@@ -10,4 +10,7 @@ public interface IMatiere
     Task<MatiereDto> AddAsync(CreateMatiereDto dto);
     Task<bool> UpdateAsync(string id, UpdateMatiereDto dto);
     Task<bool> DeleteAsync(string id);
+    Task<bool> RestoreAsync(string id);
+    Task<bool> PermanentDeleteAsync(string id);
+    Task<IEnumerable<MatiereDto>> GetDeletedAsync();
 }

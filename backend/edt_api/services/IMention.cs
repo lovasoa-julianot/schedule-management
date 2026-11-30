@@ -9,5 +9,8 @@ public interface IMention
     Task<MentionDto> addAsync(CreateMentionDto dto);
     Task<bool> updateAsync(int id, UpdateMentionDto dto);
     Task<bool> deleteAsync(int id);
+    Task<bool> restoreAsync(int id);
+    Task<bool> permanentDeleteAsync(int id);
+    Task<IEnumerable<MentionDto>> getDeletedAsync();
     
 }

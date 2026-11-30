@@ -17,4 +17,6 @@ public class Matiere
     public ICollection<Activite> activites { get; set; } = new List<Activite>();
     public ICollection<MatiereMention> matiereMention { get; set; } = new List<MatiereMention>();
     public ICollection<MatiereNiveau>  matiereNiveau { get; set; } = new List<MatiereNiveau>();
+    public bool IsDeleted { get; set; } = false;
+    public DateTime? DeletedAt { get; set; }
 }

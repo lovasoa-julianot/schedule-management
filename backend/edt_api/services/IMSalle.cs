@@ -52,8 +52,36 @@ public class IMSalle:ISalle
         var res = await _db.Salles.FindAsync(id);
         if (res == null) return false;
         
+        res.IsDeleted = true;
+        res.DeletedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> restoreAsync(int id)
+    {
+        var res = await _db.Salles.IgnoreQueryFilters().FirstOrDefaultAsync(s => s.idSalle == id);
+        if (res == null) return false;
+        res.IsDeleted = false;
+        res.DeletedAt = null;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> permanentDeleteAsync(int id)
+    {
+        var res = await _db.Salles.IgnoreQueryFilters().FirstOrDefaultAsync(s => s.idSalle == id);
+        if (res == null) return false;
         _db.Salles.Remove(res);
         await _db.SaveChangesAsync();
         return true;
+    }
+
+    public async Task<IEnumerable<SalleDto>> getDeletedAsync()
+    {
+        var res = await _db.Salles.IgnoreQueryFilters()
+            .Where(s => s.IsDeleted)
+            .ToListAsync();
+        return _mapper.Map<IEnumerable<SalleDto>>(res);
     }
 }

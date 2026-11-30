@@ -46,4 +46,22 @@ public class AnneeController: ControllerBase
         var ok = await _service.DeleteAsync(id);
         return ok ? NoContent() : NotFound();
     }
+
+    [HttpGet("deleted")]
+    public async Task<IActionResult> GetDeleted()
+        => Ok(await _service.GetDeletedAsync());
+
+    [HttpPut("restore/{id}")]
+    public async Task<IActionResult> Restore(int id)
+    {
+        var ok = await _service.RestoreAsync(id);
+        return ok ? NoContent() : NotFound();
+    }
+
+    [HttpDelete("permanent/{id}")]
+    public async Task<IActionResult> PermanentDelete(int id)
+    {
+        var ok = await _service.PermanentDeleteAsync(id);
+        return ok ? NoContent() : NotFound();
+    }
 }

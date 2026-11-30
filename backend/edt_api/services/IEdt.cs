@@ -12,6 +12,9 @@ public interface IEdt
     Task<bool> CancelAsync(string id);
     Task<bool> UpdateAsync(string id, UpdateEdtDto dto);
     Task<bool> DeleteAsync(string id);
+    Task<bool> RestoreAsync(string id);
+    Task<bool> PermanentDeleteAsync(string id);
+    Task<IEnumerable<EdtDto>> GetDeletedAsync();
 
     Task<bool> CheckConflitAsync(CreateEdtDto dto);
     Task<string> GetConflictMessageAsync(CreateEdtDto dto);

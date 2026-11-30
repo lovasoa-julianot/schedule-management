@@ -17,4 +17,6 @@ public class Salle
     public string localisation { get; set; } = string.Empty;
     
     public ICollection<Edt> edts { get; set; } = new List<Edt>();
+    public bool IsDeleted { get; set; } = false;
+    public DateTime? DeletedAt { get; set; }
 }

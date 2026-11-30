@@ -6,6 +6,8 @@ import {
   FiBookOpen,
   FiClock,
   FiAward,
+  FiX,
+  FiLayers,
 } from "react-icons/fi";
 import { FaEdit, FaTrashAlt } from "react-icons/fa";
 import SubjectForm from "./forms/subject-form";
@@ -15,6 +17,16 @@ import api from "../hooks/api";
 import { Loader } from "./spin/Spinner";
 import { can } from "../hooks/permission";
 import Swal from "sweetalert2";
+
+const emptyForm = {
+  id: "",
+  nomMat: "",
+  nbH: 0,
+  coeff: 0,
+  enseignantId: "",
+  mentionId: [],
+  niveauId: [],
+};
 
 const Subject = () => {
   const [matieres, setMatieres] = useState([]);
@@ -54,15 +66,7 @@ const Subject = () => {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
 
-  const [formData, setFormData] = useState({
-    id: "",
-    nomMat: "",
-    nbH: 0,
-    coeff: 0,
-    enseignantId: "",
-    mentionId: [],
-    niveauId: [],
-  });
+  const [formData, setFormData] = useState(emptyForm);
 
   const [mentions, setMentions] = useState([]);
   const [niveaux, setNiveaux] = useState([]);
@@ -83,9 +87,13 @@ const Subject = () => {
 
   const teachersWithSubjects = enseignants
     .map((ens) => {
-      const fullName = `${ens.nom} ${ens.prenom}`;
+      const fullName = `${ens.nom || ""} ${ens.prenom || ""}`.trim();
       const assignedSubjects = matieres.filter((mt) =>
         mt.enseignants?.includes(fullName),
+      );
+      const totalHours = assignedSubjects.reduce(
+        (acc, item) => acc + (Number(item.nbH) || 0),
+        0,
       );
       const initials =
         `${ens.nom?.[0] || ""}${ens.prenom?.[0] || ""}`.toUpperCase();
@@ -93,15 +101,16 @@ const Subject = () => {
         ...ens,
         fullName,
         initials,
+        totalHours,
         subjects: assignedSubjects,
       };
     })
     .filter((ens) => {
+      const q = searchfield.toLowerCase();
       const matchesSearch =
-        ens.fullName.toLowerCase().includes(searchfield.toLowerCase()) ||
-        ens.subjects.some((s) =>
-          s.nomMat.toLowerCase().includes(searchfield.toLowerCase()),
-        );
+        ens.fullName.toLowerCase().includes(q) ||
+        (ens.grade || "").toLowerCase().includes(q) ||
+        ens.subjects.some((s) => (s.nomMat || "").toLowerCase().includes(q));
       return matchesSearch && ens.subjects.length > 0;
     });
 
@@ -117,6 +126,7 @@ const Subject = () => {
 
   const toggleRow = (teacherId) => {
     setExpandedRows((prev) => ({
+      ...prev,
       [teacherId]: !prev[teacherId],
     }));
   };
@@ -127,10 +137,10 @@ const Subject = () => {
 
     if (multiple) {
       finalValue = Array.from(selectedOptions, (option) =>
-        parseInt(option.value),
+        parseInt(option.value, 10),
       );
     } else if (name === "nbH" || name === "coeff") {
-      finalValue = parseInt(value) || 0;
+      finalValue = parseInt(value, 10) || 0;
     } else {
       finalValue = value;
     }
@@ -138,20 +148,18 @@ const Subject = () => {
     setFormData((prev) => ({ ...prev, [name]: finalValue }));
   };
 
-  const handleSubmit = async (e) => {
+  const openModalAdd = () => {
+    setFormData(emptyForm);
+    setShowModal(true);
+  };
+
+  const handleSubmit = (e) => {
     e.preventDefault();
-    try {
-      api.post("/matiere", formData).then(() => {
+    api
+      .post("/matiere", formData)
+      .then(() => {
         loadSubject();
-        setFormData({
-          id: "",
-          nomMat: "",
-          nbH: 0,
-          coeff: 0,
-          enseignantId: "",
-          mentionId: [],
-          niveauId: [],
-        });
+        setFormData(emptyForm);
         Swal.fire({
           title: "Succès",
           text: "Données enregistrées avec succès.",
@@ -159,10 +167,18 @@ const Subject = () => {
           confirmButtonText: "OK",
         });
         setShowModal(false);
+      })
+      .catch((error) => {
+        console.error("Erreur d'envoi des données: ", error.message);
+        Swal.fire({
+          title: "Erreur",
+          text:
+            error?.response?.data ||
+            "Une erreur est survenue lors de l'enregistrement.",
+          icon: "error",
+          confirmButtonText: "OK",
+        });
       });
-    } catch (error) {
-      console.error("Erreur d'envoi des données: ", error.message);
-    }
   };
 
   const handleUpdate = (e) => {
@@ -172,15 +188,7 @@ const Subject = () => {
       .put(`/matiere/${formData.id}`, formData)
       .then(() => {
         loadSubject();
-        setFormData({
-          id: "",
-          nomMat: "",
-          nbH: 0,
-          coeff: 0,
-          enseignantId: "",
-          mentionId: [],
-          niveauId: [],
-        });
+        setFormData(emptyForm);
         Swal.fire({
           title: "Succès",
           text: "Données modifiées avec succès.",
@@ -223,7 +231,10 @@ const Subject = () => {
         });
       })
       .catch((err) => console.error("Erreur: ", err.message))
-      .finally(() => setConfirmDelete(false));
+      .finally(() => {
+        setConfirmDelete(false);
+        setDeleteId(null);
+      });
   };
 
   const [userRole, setUserRole] = useState(null);
@@ -235,8 +246,11 @@ const Subject = () => {
       .catch(() => setUserRole(null));
   }, []);
 
+  const canAdd = can(userRole === "Admin" ? "admin" : "secretary", "add");
+  const canEdit = can(userRole === "Admin" ? "admin" : "secretary", "edit");
+
   return (
-    <div className="subject-container min-h-screen p-6 md:p-8 bg-slate-50/70 font-sans">
+    <div className="subject-container min-h-screen p-5 sm:p-6 md:p-8 bg-slate-50/70 font-sans">
       {showAlert && alert && (
         <AlertInfo alert={alert} setShowAlert={setShowAlert} />
       )}
@@ -248,19 +262,36 @@ const Subject = () => {
       )}
 
       {/* En-tête de la page */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white p-6 rounded-2xl shadow-xs border border-slate-100 mb-6">
-        <div>
-          <h2 className="text-2xl font-semibold text-gray-800">
-            {userRole === "Admin"
-              ? "Gestion des matières"
-              : "Liste des matières"}
-          </h2>
-          <p className="text-base text-slate-500 mt-1.5">
-            Organisez et consultez les attributions de cours par enseignant.
-          </p>
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-ift-white p-6 rounded-2xl shadow-xs border-b-2 border-ift-primary mb-6">
+        <div className="flex items-start sm:items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-ift-primary text-ift-white flex items-center justify-center shrink-0 shadow-xs">
+            <FiBookOpen className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                {userRole === "Admin"
+                  ? "Gestion des matières"
+                  : "Liste des matières"}
+              </h2>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-ift-primary border border-indigo-100">
+                {loading
+                  ? "…"
+                  : `${teachersWithSubjects.length} ${
+                      teachersWithSubjects.length > 1
+                        ? "enseignants"
+                        : "enseignant"
+                    }`}
+              </span>
+            </div>
+            <p className="text-sm text-slate-500 mt-1">
+              Organisez et consultez les attributions de cours par enseignant.
+            </p>
+          </div>
         </div>
 
-        <div className="w-full md:w-80">
+        {/* Barre de recherche */}
+        <div className="w-full lg:w-80">
           <div className="relative">
             <div className="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none">
               <FiSearch className="w-4 h-4 text-slate-400" />
@@ -269,25 +300,36 @@ const Subject = () => {
               type="search"
               value={searchfield}
               onChange={(e) => setSearchfield(e.target.value)}
-              className="w-full border border-slate-200 bg-white py-2.5 ps-10 pe-4 text-sm text-slate-800 rounded-xl shadow-xs transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
-              placeholder="Rechercher..."
+              className="w-full border border-slate-200 bg-slate-50/50 hover:bg-white focus:bg-white py-2.5 ps-10 pe-9 text-sm text-slate-800 rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-ift-primary"
+              placeholder="Enseignant, matière, grade..."
             />
+            {searchfield && (
+              <button
+                type="button"
+                onClick={() => setSearchfield("")}
+                className="absolute inset-y-0 end-0 flex items-center pe-3 text-slate-400 hover:text-slate-600 cursor-pointer"
+                title="Effacer la recherche"
+              >
+                <FiX className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Bouton d'ajout */}
-      <div className="flex items-center justify-end mb-6">
-        {can(userRole === "Admin" ? "admin" : "secretary", "add") && (
+      {/* Barre d'action */}
+      {canAdd && (
+        <div className="flex items-center justify-end mb-6">
           <button
-            onClick={() => setShowModal(true)}
-            className="flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-500/25 transition-all hover:scale-[1.02] active:scale-95"
+            type="button"
+            onClick={openModalAdd}
+            className="flex items-center gap-2 rounded-xl bg-ift-primary hover:opacity-95 px-4 py-2.5 text-sm font-semibold text-ift-white shadow-sm transition-all active:scale-[0.98] cursor-pointer"
           >
             <FiPlus className="w-4 h-4" />
             <span>Nouvelle matière</span>
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {showModal && (
         <SubjectForm
@@ -315,10 +357,10 @@ const Subject = () => {
         />
       )}
 
-      {/* Liste des cartes d'enseignants */}
-      <div className="space-y-5">
+      {/* Affichage fluide des matières par enseignant */}
+      <div className="space-y-3.5">
         {loading ? (
-          <div className="flex justify-center items-center py-24 bg-white rounded-3xl border border-slate-100 shadow-xs">
+          <div className="flex justify-center items-center py-24 bg-ift-white rounded-2xl border border-slate-200/80 shadow-2xs">
             <Loader />
           </div>
         ) : teachersWithSubjects.length > 0 ? (
@@ -327,129 +369,175 @@ const Subject = () => {
             return (
               <div
                 key={teacher.id}
-                className={`bg-white rounded-3xl border transition-all duration-200 overflow-hidden ${
+                className={`bg-ift-white rounded-2xl border transition-all duration-300 ${
                   isOpen
-                    ? "border-indigo-200 shadow-lg ring-4 ring-indigo-50/50"
-                    : "border-slate-200/80 shadow-xs hover:border-slate-300"
+                    ? "border-ift-primary/35 shadow-sm"
+                    : "border-slate-200/80 shadow-2xs hover:border-slate-300"
                 }`}
               >
-                {/* Ligne Enseignant */}
-                <div
+                {/* En-tête cliquable de l'enseignant */}
+                <button
+                  type="button"
                   onClick={() => toggleRow(teacher.id)}
-                  className="flex items-center justify-between p-6 cursor-pointer select-none bg-white hover:bg-slate-50/60 transition-colors"
+                  aria-expanded={isOpen}
+                  className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 py-4 sm:px-6 text-left rounded-2xl hover:bg-slate-50/70 transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center gap-5">
-                    {/* Avatar initiales */}
-                    <div className="w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-700 font-bold text-lg tracking-wide">
+                  <div className="flex items-center gap-4 min-w-0">
+                    <div
+                      className={`w-11 h-11 rounded-xl flex items-center justify-center font-bold text-sm tracking-wide shrink-0 transition-colors ${
+                        isOpen
+                          ? "bg-ift-primary text-ift-white"
+                          : "bg-indigo-50 text-ift-primary border border-indigo-100"
+                      }`}
+                    >
                       {teacher.initials || "PR"}
                     </div>
-                    <div>
-                      <h3 className="font-bold text-slate-900 text-lg">
+                    <div className="min-w-0">
+                      <h3 className="font-bold text-slate-900 text-base truncate">
                         {teacher.fullName}
                       </h3>
-                      <p className="text-sm font-medium text-slate-400 mt-0.5">
-                        {teacher.grade}
+                      <p className="text-xs text-slate-500 font-medium truncate mt-0.5">
+                        {teacher.grade || "Grade non spécifié"}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4">
-                    <span className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-indigo-700 bg-indigo-50/80 rounded-full border border-indigo-100/50">
-                      <FiBookOpen className="w-4 h-4" />
-                      {teacher.subjects.length} cours dispensé
-                      {teacher.subjects.length > 1 ? "s" : ""}
-                    </span>
-                    <div
-                      className={`w-10 h-10 rounded-full flex items-center justify-center transition-transform duration-200 ${isOpen ? "bg-indigo-100 text-indigo-700 rotate-180" : "bg-slate-100 text-slate-500"}`}
-                    >
-                      <FiChevronDown className="w-5 h-5" />
+                  <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                    <div className="flex items-center gap-2">
+                      <span className="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/60">
+                        <FiClock className="w-3.5 h-3.5 text-slate-400" />
+                        {teacher.totalHours}h
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-ift-primary border border-indigo-100">
+                        <FiBookOpen className="w-3.5 h-3.5" />
+                        {teacher.subjects.length}{" "}
+                        {teacher.subjects.length > 1 ? "matières" : "matière"}
+                      </span>
                     </div>
-                  </div>
-                </div>
 
-                {/* Section Dropdown (Grid élargie) */}
-                {isOpen && (
-                  <div className="border-t border-slate-100 bg-slate-50/50 p-6 md:p-8 animate-fadeIn">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {teacher.subjects.map((mat) => (
-                        <div
-                          key={mat.id}
-                          className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between gap-4 hover:border-indigo-200 hover:shadow-md transition-all group"
-                        >
-                          <div>
-                            <div className="flex justify-between items-start gap-3">
-                              <h4 className="font-bold text-slate-900 text-base tracking-tight group-hover:text-indigo-600 transition-colors">
+                    <span
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center transition-transform duration-300 ${
+                        isOpen
+                          ? "rotate-180 bg-indigo-50 text-ift-primary"
+                          : "text-slate-400"
+                      }`}
+                    >
+                      <FiChevronDown className="w-4 h-4" />
+                    </span>
+                  </div>
+                </button>
+
+                {/* Transition fluide du contenu */}
+                <div
+                  className={`grid transition-all duration-300 ease-in-out ${
+                    isOpen
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="px-5 pb-5 pt-2 sm:px-6 sm:pb-6 border-t border-slate-100">
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 pt-3">
+                        {teacher.subjects.map((mat) => (
+                          <div
+                            key={mat.id}
+                            className="relative rounded-xl border border-slate-200/80 bg-slate-50/40 hover:bg-ift-white p-4 flex flex-col justify-between gap-3.5 transition-all duration-200 hover:border-indigo-200 hover:shadow-xs group"
+                          >
+                            {/* Titre + actions */}
+                            <div className="flex items-start justify-between gap-2">
+                              <h4 className="font-semibold text-slate-900 text-sm sm:text-[15px] leading-snug group-hover:text-ift-primary transition-colors">
                                 {mat.nomMat}
                               </h4>
-                              {can(
-                                userRole === "Admin" ? "admin" : "secretary",
-                                "edit",
-                              ) && (
-                                <div className="flex items-center gap-1.5 opacity-80 group-hover:opacity-100 transition-opacity">
+
+                              {canEdit && (
+                                <div className="flex items-center gap-1 shrink-0">
                                   <button
-                                    className="text-slate-400 hover:text-indigo-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+                                    type="button"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       openModalEdit(mat);
                                     }}
+                                    className="p-1.5 rounded-lg text-slate-400 hover:text-ift-primary hover:bg-indigo-50 transition-colors cursor-pointer"
                                     title="Modifier"
                                   >
-                                    <FaEdit className="w-4 h-4" />
+                                    <FaEdit className="w-3.5 h-3.5" />
                                   </button>
                                   <button
+                                    type="button"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       askDelete(mat.id);
                                     }}
-                                    className="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+                                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                                     title="Supprimer"
                                   >
-                                    <FaTrashAlt className="w-4 h-4" />
+                                    <FaTrashAlt className="w-3.5 h-3.5" />
                                   </button>
                                 </div>
                               )}
                             </div>
 
-                            {/* Badges métriques agrandis */}
-                            <div className="flex flex-wrap items-center gap-2.5 mt-4">
-                              <span className="inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 text-sm px-3 py-1.5 rounded-lg font-medium">
-                                <FiClock className="w-4 h-4 text-slate-400" />{" "}
+                            {/* Volume horaire et coefficient */}
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200/60">
+                                <FiClock className="w-3 h-3" />
                                 {mat.nbH}h
                               </span>
-                              <span className="inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 text-sm px-3 py-1.5 rounded-lg font-medium">
-                                <FiAward className="w-4 h-4 text-slate-400" />{" "}
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/60">
+                                <FiAward className="w-3 h-3" />
                                 Coeff {mat.coeff}
                               </span>
                             </div>
-                          </div>
 
-                          {/* Classes associées */}
-                          <div className="text-sm text-slate-500 pt-3.5 border-t border-slate-100 flex items-center gap-1.5">
-                            <span className="font-medium text-slate-400">
-                              Classe :
-                            </span>
-                            <div className="flex flex-wrap gap-1">
-                              {mat.mention?.map((m, i) => (
-                                <span
-                                  key={i}
-                                  className="font-semibold text-slate-800"
-                                >
-                                  {m} ({mat.niveau?.join(", ")})
+                            {/* Mentions et niveaux */}
+                            <div className="pt-3 border-t border-slate-200/60 flex items-start gap-2 text-xs">
+                              <FiLayers className="w-3.5 h-3.5 text-slate-400 mt-0.5 shrink-0" />
+                              {mat.mention?.length > 0 ? (
+                                <div className="flex flex-wrap gap-1.5">
+                                  {mat.mention.map((m, i) => (
+                                    <span
+                                      key={i}
+                                      className="inline-flex items-center px-2 py-0.5 rounded-md bg-ift-white border border-slate-200/80 font-medium text-slate-700"
+                                    >
+                                      {m}
+                                      {mat.niveau?.length > 0
+                                        ? ` · ${mat.niveau.join(", ")}`
+                                        : ""}
+                                    </span>
+                                  ))}
+                                </div>
+                              ) : (
+                                <span className="text-slate-400 italic">
+                                  Aucune classe assignée
                                 </span>
-                              ))}
+                              )}
                             </div>
                           </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           })
         ) : (
-          <div className="text-center py-20 bg-white rounded-3xl border border-slate-200 text-slate-400 text-lg">
-            Aucun enseignant ou matière correspondant n'a été trouvé.
+          <div className="text-center py-16 px-4 bg-ift-white rounded-2xl border border-slate-200/80 shadow-2xs">
+            <div className="flex flex-col items-center justify-center gap-2 text-slate-400">
+              <FiSearch className="w-8 h-8 text-slate-300" />
+              <p className="text-sm font-medium text-slate-500">
+                Aucun enseignant ou matière correspondant n&apos;a été trouvé.
+              </p>
+              {searchfield && (
+                <button
+                  type="button"
+                  onClick={() => setSearchfield("")}
+                  className="mt-1 text-xs font-semibold text-ift-primary hover:underline cursor-pointer"
+                >
+                  Réinitialiser la recherche
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>

@@ -23,4 +23,10 @@ public interface IUtilisateur
     Task<bool> updateTeacherAsync(string id, UpdateEnseignantDto dto);
     Task<bool> deleteAsync(string id);
     Task<bool> deleteTeacherAsync(string id);
+    Task<bool> restoreAsync(string id);
+    Task<bool> restoreTeacherAsync(string id);
+    Task<bool> permanentDeleteAsync(string id);
+    Task<bool> permanentDeleteTeacherAsync(string id);
+    Task<IEnumerable<ResponsableDto>> getDeletedResponsablesAsync();
+    Task<IEnumerable<EnseignantDto>> getDeletedTeachersAsync();
 }

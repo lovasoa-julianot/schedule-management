@@ -27,6 +27,12 @@ namespace edt_api.Migrations
                     b.Property<string>("idActivite")
                         .HasColumnType("varchar(36)");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<DateTime>("created_at")
                         .HasColumnType("datetime(6)");
 
@@ -65,6 +71,12 @@ namespace edt_api.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("idAnnee"));
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("dateDebutAnnee")
                         .IsRequired()
                         .HasColumnType("varchar(4)");
@@ -80,6 +92,51 @@ namespace edt_api.Migrations
                     b.HasKey("idAnnee");
 
                     b.ToTable("AnneeScolaires");
+                });
+
+            modelBuilder.Entity("edt_api.models.AuditLog", b =>
+                {
+                    b.Property<string>("id")
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<string>("action")
+                        .IsRequired()
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<DateTime>("createdAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("entityId")
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<string>("entityType")
+                        .IsRequired()
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("ipAddress")
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("newValues")
+                        .HasColumnType("text");
+
+                    b.Property<string>("oldValues")
+                        .HasColumnType("text");
+
+                    b.Property<string>("userId")
+                        .IsRequired()
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<string>("userName")
+                        .IsRequired()
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("userRole")
+                        .IsRequired()
+                        .HasColumnType("varchar(50)");
+
+                    b.HasKey("id");
+
+                    b.ToTable("AuditLogs");
                 });
 
             modelBuilder.Entity("edt_api.models.Authentification", b =>
@@ -129,6 +186,12 @@ namespace edt_api.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("idCal"));
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<DateOnly>("dateDebut")
                         .HasColumnType("date");
 
@@ -152,6 +215,12 @@ namespace edt_api.Migrations
                 {
                     b.Property<string>("numDispo")
                         .HasColumnType("varchar(36)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<DateOnly>("dateDispo")
                         .HasColumnType("date");
@@ -181,6 +250,12 @@ namespace edt_api.Migrations
                 {
                     b.Property<string>("numEd")
                         .HasColumnType("varchar(36)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<int>("anneeId")
                         .HasColumnType("int");
@@ -254,6 +329,12 @@ namespace edt_api.Migrations
                     b.Property<string>("codeMat")
                         .HasColumnType("varchar(36)");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<int>("coefficient")
                         .HasColumnType("int");
 
@@ -307,6 +388,12 @@ namespace edt_api.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("idMent"));
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("nomMent")
                         .IsRequired()
                         .HasColumnType("varchar(20)");
@@ -320,6 +407,12 @@ namespace edt_api.Migrations
                 {
                     b.Property<string>("idMes")
                         .HasColumnType("varchar(36)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<DateTime>("dateMes")
                         .HasColumnType("datetime(6)");
@@ -357,6 +450,12 @@ namespace edt_api.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("idNiv"));
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("intitule")
                         .IsRequired()
                         .HasColumnType("varchar(20)");
@@ -373,6 +472,12 @@ namespace edt_api.Migrations
                         .HasColumnType("int");
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("idSalle"));
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<int>("capacite")
                         .HasColumnType("int");
@@ -398,6 +503,12 @@ namespace edt_api.Migrations
                 {
                     b.Property<string>("idUt")
                         .HasColumnType("varchar(36)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("adresse")
                         .IsRequired()

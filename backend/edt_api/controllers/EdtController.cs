@@ -85,4 +85,22 @@ public class EdtController: ControllerBase
         var ok = await _service.DeleteAsync(id);
         return ok ? NoContent() : NotFound();
     }
+
+    [HttpGet("deleted")]
+    public async Task<IActionResult> GetDeleted()
+        => Ok(await _service.GetDeletedAsync());
+
+    [HttpPut("restore/{id}")]
+    public async Task<IActionResult> Restore(string id)
+    {
+        var ok = await _service.RestoreAsync(id);
+        return ok ? NoContent() : NotFound();
+    }
+
+    [HttpDelete("permanent/{id}")]
+    public async Task<IActionResult> PermanentDelete(string id)
+    {
+        var ok = await _service.PermanentDeleteAsync(id);
+        return ok ? NoContent() : NotFound();
+    }
 }

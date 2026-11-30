@@ -13,4 +13,6 @@ public class Niveau
     
     public ICollection<Edt> edts { get; set; } = new List<Edt>();
     public ICollection<MatiereNiveau> matiereNiveau { get; set; } = new List<MatiereNiveau>();
+    public bool IsDeleted { get; set; } = false;
+    public DateTime? DeletedAt { get; set; }
 }

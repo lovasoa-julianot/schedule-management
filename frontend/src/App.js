@@ -24,6 +24,8 @@ import Sector from "./components/settings/sector";
 import api from "./hooks/api";
 import ForgotPassword from "./components/auth/forgetPassword";
 import Users from "./components/users";
+import Audit from "./components/audit";
+import Corbeille from "./components/corbeille";
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -104,6 +106,8 @@ function App() {
                   <Route path="/profile" element={<Profil />} />
                   <Route path="/parametre/curcus" element={<Sector />} />
                   <Route path="/users" element={<Users />} />
+                  <Route path="/audit" element={<Audit />} />
+                  <Route path="/corbeille" element={<Corbeille />} />
                   <Route
                     path="*"
                     element={<Navigate to="/dashboard" replace />}

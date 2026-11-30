@@ -9,4 +9,7 @@ public interface ISalle
     Task<SalleDto> createAsync(CreateSalleDto dto);
     Task<bool> updateAsync(int id, UpdateSalleDto dto);
     Task<bool> deleteAsync(int id);
+    Task<bool> restoreAsync(int id);
+    Task<bool> permanentDeleteAsync(int id);
+    Task<IEnumerable<SalleDto>> getDeletedAsync();
 }

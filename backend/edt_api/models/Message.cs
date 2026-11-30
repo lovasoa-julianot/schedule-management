@@ -18,4 +18,6 @@ public class Message
     
     public string responsableId { get; set; }
     public Responsable responsable {get;set;}
+    public bool IsDeleted { get; set; } = false;
+    public DateTime? DeletedAt { get; set; }
 }

@@ -79,24 +79,41 @@ const TopBar = ({ setIsAuthenticated, onToggleSidebar }) => {
   const userData = user ? user[0] : null;
 
   return (
-    <header className="bg-white/80 backdrop-blur-md shadow-xs border-b border-slate-100 fixed top-0 right-0 left-0 sm:left-64 z-30 h-16 transition-all">
+    <header className="bg-ift-white  shadow-md border-b border-ift-secondary fixed top-0 right-0 left-0 sm:left-64 z-30 h-16 transition-all">
       <LogoutLoadingModal isOpen={isLoginOut} />
 
       <div className="h-full px-4 sm:px-6 flex items-center justify-between">
         {/* Partie Gauche : Bouton Hamburger Mobile & Logo */}
-        <div className="flex items-center space-x-3">
-          {/* Bouton Hamburger pour déclencher l'ouverture/fermeture du Navbar */}
+        {/* Partie Gauche : Hamburger & Message de bienvenue */}
+        <div className="flex items-center gap-3 min-w-0">
+          {/* Bouton Hamburger Mobile */}
           <button
             onClick={onToggleSidebar}
-            className="p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors sm:hidden focus:outline-none cursor-pointer"
+            className="p-2 rounded-xl text-ift-primary
+      hover:bg-ift-background transition-colors
+      sm:hidden focus:outline-none cursor-pointer"
             aria-label="Ouvrir le menu"
           >
             <FiMenu className="w-5 h-5" />
           </button>
 
-          <h1 className="text-lg font-extrabold text-slate-900 tracking-tight sm:hidden">
-            Sched<span className="text-blue-600">Connect</span>
-          </h1>
+          {/* Message de bienvenue */}
+          <div className="min-w-0">
+            <h2
+              className="text-lg sm:text-xl font-bold
+                text-ift-primary tracking-tight truncate"
+            >
+              Bienvenue sur{" "}
+              <span className="font-extrabold">
+                Sched<span className="text-ift-secondary">Connect</span>
+              </span>
+            </h2>
+
+            <p className="hidden sm:block text-xs text-ift-muted mt-0.5">
+              Voici un aperçu global de l'activité et des plannings de votre
+              établissement.
+            </p>
+          </div>
         </div>
 
         {/* Partie Droite : Notifications & Profil Utilisateur */}
@@ -108,12 +125,17 @@ const TopBar = ({ setIsAuthenticated, onToggleSidebar }) => {
                 setShowNotifications(!showNotifications);
                 setShowDropdown(false);
               }}
-              className="p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors relative focus:outline-none cursor-pointer"
+              className="p-2.5 rounded-xl text-ift-primary
+                  hover:bg-ift-background transition-colors
+                  relative focus:outline-none cursor-pointer"
               aria-label="Notifications"
             >
               <FiBell className="w-5 h-5" />
               {/* Badge indicateur de notification */}
-              <span className="absolute top-2 right-2 w-2 h-2 bg-blue-600 rounded-full ring-2 ring-white"></span>
+              <span
+                className="absolute top-2 right-2 w-2 h-2
+                bg-ift-secondary rounded-full ring-2 ring-white"
+              ></span>
             </button>
 
             {/* Dropdown des Notifications */}

@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using edt_api.config;
 using edt_api.seed;
@@ -75,7 +76,15 @@ builder.Services.AddAuthentication(options =>
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+    {
+        options.AddPolicy("AdminOnly", policy =>
+            policy.RequireAssertion(context =>
+                context.User.HasClaim(c => c.Type == ClaimTypes.Role || c.Type == "role") &&
+                (context.User.FindFirst(c => c.Type == ClaimTypes.Role || c.Type == "role")?.Value == "Admin")));
+    });
+
+builder.Services.AddScoped<IAuditLog, ImAuditLog>();
 
 // builder.Services.AddOpenApi();
 builder.Services.AddAutoMapper(typeof(Program));
